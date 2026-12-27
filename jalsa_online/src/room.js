@@ -128,20 +128,27 @@ function ctl(x){
  paused=false;S.sides.forEach(s=>{if(!G.end)s.score-=s.gp;s.gp=0;s.fx={}});
  if(x==='home')return lobby();if(x==='menu')return menu();G={i:G.i,g:G.g};seats();intro();
 }
+/* ---------- كاشف الغش: اللي يطلع من الصفحة وقت اللعب ينفضح عند الكل ---------- */
+function snitch(x){P.forEach(q=>q.on&&send(q.key,{note:x}));sendTv({note:x})}
+const says=(k,p,s)=>T(k).replaceAll('%',()=>p.name).replaceAll('#',()=>s);
+function away(p){p.aw??=Date.now()}
+function back(p){const s=Math.round((Date.now()-p.aw)/1000);delete p.aw;if(!p.awd)return;delete p.awd;if(G.g&&!G.end&&!paused)snitch(says('back',p,s<=2?'ثانيتين':s<=10?s+' ثواني':s<120?s+' ثانية':'غيبة طويلة'))}
+// ثانية ونص سماح عشان اللي نزّل الإشعارات بالغلط، وما نكرر على نفس الشخص خلال 15 ثانية
+function watch(n){if(paused||!G.g||G.end||!cur.time)return;P.forEach(p=>{if(!p.aw||p.awd||n-p.aw<1500||n-(p.awt||0)<15000)return;p.awd=1;p.awt=n;p.awn=(p.awn||0)+1;snitch(says(p.awn>1?'again':'cheat',p,p.awn))})}
 /* ---------- الاتصال ---------- */
 const byKey=key=>[...P.values()].find(p=>p.key===key);
 function emit(){
  const L=leader(),html=cur.tv(),mir=S.screen===0?(cur.mir?cur.mir():html):'',clock={left:cur.time?Math.max(0,Math.round(left)):0,go:cur.time&&!paused?1:0,loop:loopOf(),fx:fxq};
  for(const p of P.values()){if(!p.on)continue;
   const v={...(cur.ph?.(p)||{t:S.screen===0?'تابع اللي فوق':'عينك على الشاشة'})};
-  v.k=cur.k;v.me=p.name+(S.mode>1?'، '+S.sides[p.s].name:'');v.pt=S.sides[p.s].score;v.c=S.sides[p.s].c;v.g=gg;if(cur.sync)v.used=usedOut();
+  v.k=cur.k;v.me=p.name;v.tn=S.mode>1?S.sides[p.s].name:'';v.pt=S.sides[p.s].score;v.c=S.sides[p.s].c;v.g=gg;if(cur.sync)v.used=usedOut();
   if(p===L){v.L=1;v.btns=[...(v.btns||[]),...(cur.next||[]).map((n,i)=>['L'+i,n[0],'lead'])]}
   if(S.screen===0){v.tv=mir;v.left=clock.left;v.go=clock.go;if(p===L){v.loop=clock.loop;v.fx=fxq}}
   v.paused=paused?1:0;v.run=G.g?1:0;if(p===L)v.tm={s:S.mode>1?S.sides.map(s=>[s.name,s.c]):[],p:[...P.values()].map(q=>[q.id,q.name,q.s,q.on?1:0,q.to??-1])};chatSync(p);send(p.key,v)}
  sendTv({run:G.g?1:0,...clock,k:cur.k,g:gg,html,nav:(cur.next||[]).map(n=>n[0]),shake:cur.shake?1:0,full:(cur.time||0)*1000,quiet:cur.quiet?1:0,scr:S.screen,paused:paused?1:0});
 }
 const askName=key=>send(key,{join:1,k:-1,t:'حياك في جلّسة',s:'اكتب اسمك، والأسماء المستعارة على مسؤوليتك.',input:{ph:'اسمك',go:'ادخل الجلسة',max:14}});
-function open(key){const p=byKey(key);if(p){p.on=true;const c=seenC.get(p.id);if(c)c.sig='';refresh()}else askName(key)}
+function open(key){const p=byKey(key);if(p){p.on=true;if(p.aw)back(p);const c=seenC.get(p.id);if(c)c.sig='';refresh()}else askName(key)}
 function close(key){const p=byKey(key);if(p){p.on=false;refresh()}}
 function msg(key,d){
  if(!d||typeof d!=='object')return;
@@ -153,6 +160,7 @@ function msg(key,d){
   else p.on=true;
   if(cur.sync)merge(d.used);refresh();save();return}
  if(!p)return;
+ if(d.away!==undefined)return d.away?away(p):p.aw?back(p):undefined;
  if(typeof d.chat==='string')return chatSay(p,d.chat);
  if(typeof d.ctl==='string')return p!==leader()?undefined:d.ctl==='move'||d.ctl==='ren'?teamCtl(d):ctl(d.ctl);
  if(paused||d.k!==cur.k||typeof d.a!=='string')return;
@@ -180,7 +188,7 @@ const loopOf=()=>null; // موسيقى الخلفية موقفة، والمؤث�
 const refresh=push;
 let t0=Date.now();
 // إذا طلع الكل يوقف الوقت لين يرجع أحد
-function beat(){const n=Date.now(),dt=Math.max(0,Math.min(1000,n-t0));t0=n;if(!cur.time||paused||left<=0||!online().length)return;left-=dt;if(cur.step){const n=cur.step();if(n!==cur.at){cur.at=n;snd.whoosh();push()}}if(left<=0){left=0;const c=cur;if(!c.quiet)snd.end();c.end()}}
+function beat(){const n=Date.now(),dt=Math.max(0,Math.min(1000,n-t0));t0=n;watch(n);if(!cur.time||paused||left<=0||!online().length)return;left-=dt;if(cur.step){const n=cur.step();if(n!==cur.at){cur.at=n;snd.whoosh();push()}}if(left<=0){left=0;const c=cur;if(!c.quiet)snd.end();c.end()}}
 const CLK='<div class="clock" id="clk" role="timer"></div>';
 
 /* ---------- اللوبي والقائمة ---------- */
@@ -218,14 +226,16 @@ function lobby(){G={};seats();go({g:'',sync:1,mir:()=>'',
 function say(x,back){snd.bad();go({g:'',shake:1,tv:()=>`<h2>${x}</h2>`,ph:()=>({t:x}),next:[['رجوع',back]]})}
 const enough=()=>{if(active().length>=2)return true;go({g:'',tv:()=>`<h2>ما بقى إلا طرف واحد!</h2><p>انتظروا الباقين يرجعون، أو رتّبوا الفرق من جديد.</p>`,next:[['رجوع للبداية',lobby],['رجعوا، نكمل',menu]]});return false};
 const CATS=[['سؤال وجواب',[0,4,5,9]],['معلومات وأرقام',[10,11,12]],['حركة وكلام',[1,2,3,13]],['خداع وحظ',[7,8,15,6]],['تعرف ربعك؟',[17,14,16]]],few=i=>online().length<(GAMES[i][4]||2);
-function menu(){G={};seats();S.sides.forEach(s=>s.gp=0);if(!enough())return;const gl=S.played?gap():'';const head=()=>`${strip()}${gl?`<p class="tease">${esc(gl)}</p>`:''}<h2>وش نلعب ${S.played?'بعدها':'أول'}؟</h2>`;
+function menu(){G={};seats();S.sides.forEach(s=>s.gp=0);if(!enough())return;const gl=S.played?gap():'';const head=()=>`<div class="hd"><div><h2>وش نلعب ${S.played?'بعدها':'أول'}؟</h2>${gl?`<p class="tease">${esc(gl)}</p>`:''}</div>${strip()}</div>`;
  go({g:'',sync:1,mir:head,
- tv:()=>`${head()}<div class="cats">${CATS.map(([n,A])=>`<section><h3>${n}</h3>${A.map(i=>`<button class="pop m${i} ${few(i)?'few':''}" data-game="${i}">${ICON[i]}<span><b>${GAMES[i][1]}</b>${few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3]}</span></button>`).join('')}</section>`).join('')}</div>`,
+ tv:()=>`${head()}<div class="tiles">${CATS.flatMap(x=>x[1]).map(i=>`<button class="m${i} ${few(i)?'few':''}" data-game="${i}">${ICON[i]}<b>${GAMES[i][1]}</b><span>${few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3]}</span></button>`).join('')}</div>`,
  ph:p=>sub(p)||(p===leader()?{t:S.screen===0?'':'اختر اللعبة',cards:CATS.map(([n,A])=>[n,A.map(i=>['g'+i,GAMES[i][1],few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3],i,few(i)?1:0,ICON[i]])]),mini:TOOLS}:{t:'الليدر يختار اللعبة',s:leader().name+' عنده القرار الحين'}),
  on:(p,a)=>{if(subOn(p,a)||p!==leader())return;if(/^g\d+$/.test(a)&&GAMES[+a.slice(1)])pick(+a.slice(1))},
- next:S.played?[['ختام الجلسة',final],['الإعدادات',lobby]]:[['الإعدادات',lobby]]})}
+ next:[['اختر لنا',lucky],...(S.played?[['ختام الجلسة',final]]:[]),['الإعدادات',lobby]]})}
+// لعبة عشوائية تناسب العدد، وما تعيد آخر لعبة اختارها
+function lucky(){const A=GAMES.map((_,i)=>i).filter(i=>!few(i)&&i!==S.luck);S.luck=rnd(A);pick(S.luck)}
 const pick=i=>{if(online().length<(GAMES[i][4]||2))return say(`${GAMES[i][1]} تحتاج ${GAMES[i][4]} لاعبين على الأقل`,menu);snd.whoosh();if(i>3){G={i,g:GAMES[i][0]};return intro()}G={i,g:GAMES[i][0]};S.played&&S.sides.some((s,j)=>s.cards&&mem(j).length)?sab():intro()};
-function intro(){const st=T('start');go({tv:()=>`<h1 class="pop">${GAMES[G.i][1]}</h1><p class="big pop" style="font-size:1.6em">${GAMES[G.i][2]}</p>${both('s')}<p class="tease">${st}</p>`,ph:p=>S.screen===0?(p===leader()?{}:{s:'الليدر يبدأ اللعبة'}):{t:GAMES[G.i][1],s:GAMES[G.i][2]},next:[['ابدأ',START[G.g]||turns]]})}
+function intro(){const st=T('start');go({tv:()=>`<div class="st"><div class="pop">${ICON[G.i]}</div><div><h1>${GAMES[G.i][1]}</h1><p>${GAMES[G.i][2]}</p><p class="tease">${st}</p></div></div>`,ph:p=>S.screen===0?(p===leader()?{}:{s:'الليدر يبدأ اللعبة'}):{t:GAMES[G.i][1],s:GAMES[G.i][2]},next:[['ابدأ',START[G.g]||turns]]})}
 
 /* ---------- التخريب ---------- */
 const CARD={steal:['خطف 100 نقطة','خطف 100 نقطة من'],freeze:['تجميد','جمّد'],cut:['قص الوقت','قص وقت']};

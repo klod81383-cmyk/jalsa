@@ -9,6 +9,7 @@ const SFX=(()=>{
  const fx={
   ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.08));clap(.32,.3);crowd(1.1,.2,.16)},
   bad(){[311,294,277].forEach((f,i)=>tone(f,.28,i*.28,'sawtooth',.14));tone(262,1,.84,'sawtooth',.16,190)},
+  cheat(){[880,622,880,622,880].forEach((f,i)=>tone(f,.16,i*.17,'square',.09))},
   buzz(){[466,587,698].forEach(f=>tone(f,.6,0,'sawtooth',.1));kick(0,.6)},
   tick(){tone(1200,.05,0,'square',.09);kick(0,.25)},
   end(){tone(110,1.6,0,'triangle',.4,70);[220,331,467].forEach(f=>tone(f,1.4,0,'sine',.1))},
