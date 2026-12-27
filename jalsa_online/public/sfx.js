@@ -6,10 +6,16 @@ const SFX=(()=>{
  let nb;const noise=(d,at=0,v=.2,f=1000,q=1,type='bandpass',rise=0)=>{const a=ctx(),t=a.currentTime+at;if(!nb){nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(rise?.001:v,t);if(rise)g.gain.exponentialRampToValueAtTime(v,t+rise);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+d)};
  const kick=(at=0,v=.5)=>tone(150,.22,at,'sine',v,42),clap=(at=0,v=.25)=>noise(.13,at,v,1700,.8),hat=(at=0,v=.07)=>noise(.05,at,v,8000,1,'highpass');
  const crowd=(d=2.2,at=0,v=.28)=>{noise(d,at,v,900,.6,'bandpass',.3);noise(d,at,v*.6,2200,.8,'bandpass',.4);for(let i=0;i<9;i++)clap(at+.2+Math.random()*(d-.6),.12);for(let i=0;i<3;i++)tone(900+Math.random()*500,.4,at+.3+i*.35,'sine',.05,1900)};
+ let rxAt=0;
  const fx={
   ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.08));clap(.32,.3);crowd(1.1,.2,.16)},
   bad(){[311,294,277].forEach((f,i)=>tone(f,.28,i*.28,'sawtooth',.14));tone(262,1,.84,'sawtooth',.16,190)},
   cheat(){[880,622,880,622,880].forEach((f,i)=>tone(f,.16,i*.17,'square',.09))},
+  // التفاعلات: ناعمة وقصيرة عمداً، عشان ما تزعج وهي تتكرر
+  rx0(){[523,466,415].forEach((f,i)=>tone(f,.1,i*.1,'sine',.07,f*.8))},
+  rx1(){for(let i=0;i<4;i++)noise(.07,i*.11,.28,1100,.8)},
+  rx2(){noise(.13,.28,.13,380,.6,'lowpass');tone(150,.13,.28,'sine',.1,70)},
+  rx3(){[659,880].forEach((f,i)=>tone(f,.24,i*.1,'sine',.06))},
   buzz(){[466,587,698].forEach(f=>tone(f,.6,0,'sawtooth',.1));kick(0,.6)},
   tick(){tone(1200,.05,0,'square',.09);kick(0,.25)},
   end(){tone(110,1.6,0,'triangle',.4,70);[220,331,467].forEach(f=>tone(f,1.4,0,'sine',.1))},
@@ -22,7 +28,7 @@ const SFX=(()=>{
   laugh(){for(let i=0;i<7;i++)tone(420-i*22,.11,i*.15,'sawtooth',.11,300-i*14)}
  };
  return{names:Object.keys(fx),
-  play(n){if(!muted&&fx[n])try{fx[n]()}catch{}},
+  play(n){if(/^rx/.test(n)){const t=Date.now();if(t-rxAt<700)return;rxAt=t}if(!muted&&fx[n])try{fx[n]()}catch{}},
   // موسيقى الخلفية موقفة، والمؤثرات بس
   loop(){},rate(){},
   mute(m){muted=m;if(out)out.gain.value=m?0:.9},

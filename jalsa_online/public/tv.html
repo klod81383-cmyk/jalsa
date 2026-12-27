@@ -67,6 +67,7 @@ button:hover{outline:3px solid var(--cream)}:focus-visible{outline:4px solid #ff
 .side,.chip,.bars>div{box-shadow:0 0 0 3px var(--ink)}[data-g=ban] #tools{top:72px}
 .bars:has(>:nth-child(6)){grid-template-columns:1fr 1fr;font-size:.85em}.bars:has(>:nth-child(6))>div{width:100%!important}.lobby:has(.chip:nth-child(9)) .pic{display:none}.sides:has(>:nth-child(7)){font-size:.72em;gap:8px}
 main:has(.bars>:nth-child(6)) .pic{display:none}
+main:has(.bars>:nth-child(7)) .crew .xl{width:9vh;height:9vh}main:has(.bars>:nth-child(7)){gap:1vh}main:has(.bars>:nth-child(7)) h1{font-size:8vh;line-height:1.1}main:has(.bars>:nth-child(7)) .bars{gap:6px 10px}main:has(.bars>:nth-child(7)) .bars>div{padding:.12em 1em}
 [data-g=board] .clock,[data-g=bag] .clock{font-size:clamp(48px,6vw,120px)}.tbl button,.bags button{padding:.18em .4em}[data-g=bag] .big{font-size:clamp(36px,4.6vw,90px)}
 .ro #nav,.ro #pause,.ro main [data-kick],.ro main [data-del]{display:none}.ro main button{pointer-events:none}#lost{position:fixed;bottom:60px;inset-inline:0;margin:auto;width:max-content;background:#210a0c;color:#fff4e3;border-radius:12px;padding:.4em 1em}#lost[hidden]{display:none}
 /* اللوبي والقائمة */
@@ -92,7 +93,7 @@ body{--line:#ffffff2e}
 .go{box-shadow:0 5px 0 #00000059;border-radius:16px}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #00000059}
 button:hover{outline:0;filter:brightness(1.08)}
 /* وجه اللاعب */
-.pl::before{content:"";width:1.5em;height:1.5em;border-radius:50%;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='13.5' cy='17' rx='4.6' ry='6'/%3E%3Cellipse cx='26.5' cy='17' rx='4.6' ry='6'/%3E%3C/g%3E%3Cg fill='%23210a0c'%3E%3Ccircle cx='14.5' cy='18' r='2.8'/%3E%3Ccircle cx='27.5' cy='18' r='2.8'/%3E%3Cpath d='M12 26q8 10 16 0z'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat var(--c,#fff4e3)}
+.x0{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='13.5' cy='17' rx='4.6' ry='6'/%3E%3Cellipse cx='26.5' cy='17' rx='4.6' ry='6'/%3E%3C/g%3E%3Cg fill='%23210a0c'%3E%3Ccircle cx='14.5' cy='18' r='2.8'/%3E%3Ccircle cx='27.5' cy='18' r='2.8'/%3E%3Cpath d='M12 26q8 10 16 0z'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat var(--c,#fff4e3)}
 .pl{border-radius:99px;padding:.22em .4em!important;background:#0000003d}.pl button{border-radius:50%;opacity:.7}.ro .pl{padding-inline-end:.8em!important}
 /* اللوبي */
 .lobby{grid-template-columns:1fr minmax(260px,27vw);gap:4vw}
@@ -101,6 +102,7 @@ button:hover{outline:0;filter:brightness(1.08)}
 .ros section{border-top:0;border-radius:22px;padding:16px 18px 18px;box-shadow:inset 0 0 0 2px var(--c)}
 .ros h3{font:400 1.35em/1.2 Lalezar,Tahoma,sans-serif;align-items:baseline}
 .qr{border-radius:30px;box-shadow:0 10px 0 #00000040}
+.pl .av{width:1.9em;height:1.9em;margin:0}.bars .av{width:1.5em;height:1.5em;margin-inline-end:.12em}.bars .av:last-of-type{margin-inline-end:.4em}
 /* قائمة الألعاب */
 .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1.1vw,20px);width:100%}
 .tiles button{position:relative;overflow:hidden;text-align:start;border-radius:22px;height:clamp(100px,19vh,240px);padding:.75em .85em;display:flex;flex-direction:column;justify-content:flex-end;gap:.1em;font-weight:400;transition:transform .15s;box-shadow:0 6px 0 #0000004d}
@@ -125,7 +127,7 @@ main:has(.tiles){gap:2vh}main:has(.tiles)+#lost+#nt+#nav button+button,main:has(
 <div class="sadu"></div><div id="pg" class="off"><i></i></div><div id="tools"><button id="pause" hidden>وقّف</button><button id="menu" hidden>القائمة</button><button id="home" hidden>الرئيسية</button><button id="mute" aria-label="كتم الصوت" title="كتم الصوت">🔊</button><button id="full" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button></div><div id="nt" role="status" hidden></div><div id="pzt" hidden><h1>اللعبة موقفة</h1><p>الليدر يكمّلها من جواله أو من زر «كمّل» فوق.</p></div>
 <main id="m"><p>نوصّل الشاشة…</p></main><div id="lost" role="status" hidden>انقطع الاتصال، نحاول نرجع…</div><div id="nav"></div><div id="bar"><b>الرمز <span id="cd" dir="ltr"></span></b><div id="tick"><span id="tk"></span></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="/sfx.js"></script><script src="/net.js"></script>
+<script src="/av.js"></script><script src="/sfx.js"></script><script src="/net.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),COL=['#5fe0cf','#ffcb45','#ff8fa3','#a6e34d','#8fc7ff','#ffa04d'];
@@ -139,9 +141,10 @@ setInterval(clk,100);
 let ntT;function note(x,snd){const n=$('nt');n.hidden=true;void n.offsetWidth;n.textContent=x;n.hidden=false;clearTimeout(ntT);ntT=setTimeout(()=>n.hidden=true,5000);if(snd)SFX.play('cheat')}
 function show(v){
  if(v.note)return note(v.note,V.scr);
+ if(v.rx){AV.fly(v.rx);if(V.scr)SFX.play('rx'+v.rx[0]);return}
  const o=V,first=o.k!==v.k;V=v;document.body.dataset.g=v.g;document.body.classList.toggle('ro',!v.ctl);
  endAt=v.go?Date.now()+v.left:v.left;if(first)low=0;
- if(first||o.html!==v.html){$('m').className=(first?'in ':'')+(first&&v.shake?'shake':'');{const old=new Map([...$('m').querySelectorAll('img')].map(e=>[e.getAttribute('src')+e.className,e]));$('m').innerHTML=v.html;$('m').querySelectorAll('img').forEach(e=>{const x=old.get(e.getAttribute('src')+e.className);if(x)e.replaceWith(x);else e.onerror=()=>e.remove()});}document.querySelectorAll('[data-qr]').forEach(qr)}
+ if(first||o.html!==v.html){$('m').className=(first?'in ':'')+(first&&v.shake?'shake':'');{const old=new Map([...$('m').querySelectorAll('img')].map(e=>[e.getAttribute('src')+e.className,e]));$('m').innerHTML=v.html;$('m').querySelectorAll('img').forEach(e=>{const x=old.get(e.getAttribute('src')+e.className);if(x)e.replaceWith(x);else e.onerror=()=>e.remove()});}document.querySelectorAll('[data-qr]').forEach(qr);AV.fill($('m'))}
  const nav=JSON.stringify(v.nav);if($('nav').dataset.v!==nav){$('nav').dataset.v=nav;$('nav').replaceChildren(...v.nav.map((t,i)=>{const b=document.createElement('button');b.className='go';b.dataset.nav=i;b.textContent=t;return b}))}
  for(const i of['pause','menu','home'])$(i).hidden=!v.run;$('pause').textContent=v.paused?'كمّل':'وقّف';$('pzt').hidden=!v.paused;clk();
  SFX.loop(v.scr&&v.go&&!muted?v.loop:null);

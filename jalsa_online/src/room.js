@@ -26,11 +26,16 @@ const loserPic=()=>`<svg class="pic s" viewBox="270 20 200 270" aria-hidden="tru
 /* ---------- الحالة ---------- */
 const GAMES=[['quiz','أسرع يد','أول واحد يضغط يجاوب. 10 أسئلة سريعة وسهلة، والسرعة هي اللي تفرّق. الغلط يخصم نص النقاط، وآخر سؤال رهان.'],['act','ولا كلمة','مثّل المشهد بدون صوت. كل وحدة تنعرف عليها 100.'],['ban','ممنوع تقول','اشرح الكلمة بدون الممنوعات. والمراقب عينه عليك: كل غلطة ناقص 50.'],['cnt','عدّ لي','عدّوا أشياء قبل ما يخلص الوقت. كل وحدة 20، وتوصيل الهدف عليه 100 زيادة.']];
 const ICON=[`<circle cx="50" cy="56" r="36" fill="#7a0d0d"/><circle cx="50" cy="48" r="36" fill="#ff3b30"/><ellipse cx="40" cy="34" rx="14" ry="7" fill="#ff8a80"/>`,`<path d="M14 16q36 14 72 0v36q0 34-36 40-36-6-36-40z" fill="#fff4e3"/><path d="M26 40q8-10 16 0M58 40q8-10 16 0" stroke="#210a0c" stroke-width="6" fill="none"/><path d="M30 58q20 28 40 0z" fill="#210a0c"/>`,`<circle cx="50" cy="50" r="38" fill="#fff4e3" stroke="#d3131f" stroke-width="12"/><path d="M24 24 76 76" stroke="#d3131f" stroke-width="12"/><path d="M32 52h36" stroke="#210a0c" stroke-width="9"/>`,`<rect x="42" y="4" width="16" height="14" fill="#c9ff5e"/><circle cx="50" cy="56" r="38" fill="#fff4e3"/><path d="M50 56V30M50 56l18 10" stroke="#210a0c" stroke-width="8" stroke-linecap="round"/>`].map(x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`);
+// الشخصيات: الرسم في public/av.js، والعدد هنا لازم يطابقه
+const ROOM_CHARS=12,ROOM_ACC=8,avOk=x=>typeof x==='string'&&/^\d{1,2}\.\d$/.test(x)&&parseInt(x)<ROOM_CHARS&&+x.split('.')[1]<ROOM_ACC;
+const freeAv=()=>{const u=new Set([...P.values()].map(p=>parseInt(p.av))),A=[...Array(ROOM_CHARS).keys()];return rnd(A.filter(i=>!u.has(i)).concat(u.size>=ROOM_CHARS?A:[]))+'.0'};
+// av صورة اللاعب، pn صورته مع اسمه، crew صور مجموعة
+const av=(p,c='',x)=>`<a-v class="av ${c}" data-av="${x||p.av}" style="--c:${S.sides[p.s]?.c||'#fff4e3'}"></a-v>`,pn=p=>av(p)+esc(p.name),crew=(L,c='bob',acc)=>`<div class="crew">${L.map(p=>av(p,'xl '+c,acc===undefined?0:parseInt(p.av)+'.'+acc)).join('')}</div>`;
 const TEAMS=['فريق الدلة','فريق الفنجال','فريق الجمر','فريق التمر'];
 // p.id رقم عام يشوفه الكل، و p.key سر جهاز اللاعب وما ينرسل لأحد
 const P=new Map();
 let S=data.S||{mode:2,sides:[],seen:{},played:0,lead:null,screen:data.screen?1:0,pid:0,tv:null},G={},cur={},seq=Date.now()%1e9,left=0,paused=false,gg='';
-(data.P||[]).forEach(p=>P.set(p.id,{...p,on:false}));
+(data.P||[]).forEach(p=>P.set(p.id,{...p,on:false}));P.forEach(p=>{if(!avOk(p.av))p.av=freeAv()});
 S.used??=[];S.packs??=[];
 const save=()=>store({S,P:[...P.values()]});
 const online=()=>[...P.values()].filter(p=>p.on),mem=i=>online().filter(p=>p.s===i),active=()=>S.sides.map((_,i)=>i).filter(i=>mem(i).length);
@@ -128,6 +133,10 @@ function ctl(x){
  paused=false;S.sides.forEach(s=>{if(!G.end)s.score-=s.gp;s.gp=0;s.fx={}});
  if(x==='home')return lobby();if(x==='menu')return menu();G={i:G.i,g:G.g};seats();intro();
 }
+/* ---------- تفاعلات الجوال: 5 كل 8 ثواني لكل لاعب ---------- */
+const rxT=new Map();
+function react(p,i){if(i<0||i>3)return;const n=Date.now(),L=(rxT.get(p.id)||[]).filter(t=>n-t<8000);if(L.length>=5||n-(L.at(-1)||0)<350)return;L.push(n);rxT.set(p.id,L);
+ const v={rx:[i,p.av,S.sides[p.s].c,p.name]};sendTv(v);if(S.screen===0)P.forEach(q=>q.on&&send(q.key,v))}
 /* ---------- كاشف الغش: اللي يطلع من الصفحة وقت اللعب ينفضح عند الكل ---------- */
 function snitch(x){P.forEach(q=>q.on&&send(q.key,{note:x}));sendTv({note:x})}
 const says=(k,p,s)=>T(k).replaceAll('%',()=>p.name).replaceAll('#',()=>s);
@@ -141,7 +150,7 @@ function emit(){
  const L=leader(),html=cur.tv(),mir=S.screen===0?(cur.mir?cur.mir():html):'',clock={left:cur.time?Math.max(0,Math.round(left)):0,go:cur.time&&!paused?1:0,loop:loopOf(),fx:fxq};
  for(const p of P.values()){if(!p.on)continue;
   const v={...(cur.ph?.(p)||{t:S.screen===0?'تابع اللي فوق':'عينك على الشاشة'})};
-  v.k=cur.k;v.me=p.name;v.tn=S.mode>1?S.sides[p.s].name:'';v.pt=S.sides[p.s].score;v.c=S.sides[p.s].c;v.g=gg;if(cur.sync)v.used=usedOut();
+  v.k=cur.k;v.me=p.name;v.av=p.av;v.tn=S.mode>1?S.sides[p.s].name:'';v.pt=S.sides[p.s].score;v.c=S.sides[p.s].c;v.g=gg;if(cur.sync)v.used=usedOut();
   if(p===L){v.L=1;v.btns=[...(v.btns||[]),...(cur.next||[]).map((n,i)=>['L'+i,n[0],'lead'])]}
   if(S.screen===0){v.tv=mir;v.left=clock.left;v.go=clock.go;if(p===L){v.loop=clock.loop;v.fx=fxq}}
   v.paused=paused?1:0;v.run=G.g?1:0;if(p===L)v.tm={s:S.mode>1?S.sides.map(s=>[s.name,s.c]):[],p:[...P.values()].map(q=>[q.id,q.name,q.s,q.on?1:0,q.to??-1])};chatSync(p);send(p.key,v)}
@@ -156,11 +165,13 @@ function msg(key,d){
  if(typeof d.join==='string'){
   if(!cur.sync&&!S.played&&!G.g)merge(d.used);if(!packOn.size)fill();const name=d.join.trim().slice(0,14);if(!name)return;
   if(!p){if(online().length>=12)return send(key,{k:-2,t:'الجلسة ممتلئة',s:'12 لاعب هو الحد. جرّب لما يطلع أحد.'});
-   p={id:'p'+(++S.pid),key,name,on:true,turns:0,s:-1};P.set(p.id,p);if(!P.has(S.lead))S.lead=p.id;seat(p);snd.whoosh()}
-  else p.on=true;
+   p={id:'p'+(++S.pid),key,name,on:true,turns:0,s:-1,av:avOk(d.av)?d.av:freeAv()};P.set(p.id,p);if(!P.has(S.lead))S.lead=p.id;seat(p);snd.whoosh()}
+  else{p.on=true;if(avOk(d.av))p.av=d.av}
   if(cur.sync)merge(d.used);refresh();save();return}
  if(!p)return;
  if(d.away!==undefined)return d.away?away(p):p.aw?back(p):undefined;
+ if(typeof d.av==='string'){if(avOk(d.av)&&d.av!==p.av){p.av=d.av;refresh();save()}return}
+ if(Number.isInteger(d.rx))return react(p,d.rx);
  if(typeof d.chat==='string')return chatSay(p,d.chat);
  if(typeof d.ctl==='string')return p!==leader()?undefined:d.ctl==='move'||d.ctl==='ren'?teamCtl(d):ctl(d.ctl);
  if(paused||d.k!==cur.k||typeof d.a!=='string')return;
@@ -213,13 +224,13 @@ function teamCtl(d){const q=P.get(d.p),x=typeof d.x==='string'?d.x.replace(/\s+/
 function lobby(){G={};seats();go({g:'',sync:1,mir:()=>'',
  tv:()=>`<div class="lobby"><div class="lb"><div class="lb-h">${both()}<div><h1>جلّسة</h1><p>امسحوا الباركود وادخلوا من جوالاتكم</p></div></div>
   <div class="sets">${seg('طريقة اللعب','mode',MODE,S.mode)}${seg('العرض','scr',VIEW,S.screen)}</div>
-  <div class="ros r${S.mode}">${roster().map(([n,c,L])=>`<section style="--c:${c||'#fff4e3'}"><h3>${esc(n)}<b>${L.length}</b></h3><div>${L.map(p=>`<span class="pl ${p.on?'':'off'}">${esc(p.name)}${p===leader()?'<i>الليدر</i>':''}<button data-kick="${p.id}" aria-label="إخراج ${esc(p.name)}">×</button></span>`).join('')||'<em>ننتظر أول لاعب…</em>'}</div></section>`).join('')}</div></div>
+  <div class="ros r${S.mode}">${roster().map(([n,c,L])=>`<section style="--c:${c||'#fff4e3'}"><h3>${esc(n)}<b>${L.length}</b></h3><div>${L.map(p=>`<span class="pl ${p.on?'':'off'}">${pn(p)}${p===leader()?'<i>الليدر</i>':''}<button data-kick="${p.id}" aria-label="إخراج ${esc(p.name)}">×</button></span>`).join('')||'<em>ننتظر أول لاعب…</em>'}</div></section>`).join('')}</div></div>
   <aside class="qr"><div data-qr="${esc(url)}"></div><span>أو ادخل ${esc(host)} واكتب الرمز</span><strong dir="ltr">${code}</strong></aside></div>`,
  ph:p=>{const L=p===leader(),x=sub(p);if(x)return x;
   return{lob:1,code,share:url,s:L?'':'الليدر '+leader().name+' يجهّز اللعب',hint:S.screen!==0&&!tvs()?`افتح ${host} على التلفزيون أو اللابتوب، اكتب الرمز، واضغط «اعرضها هنا».`:'',
-   ros:roster().map(([n,c,A])=>[n,c,A.map(q=>[q.name,q.on?1:0,q===leader()?1:0,q===p?1:0])]),
+   ros:roster().map(([n,c,A])=>[n,c,A.map(q=>[q.name,q.on?1:0,q===leader()?1:0,q===p?1:0,q.av,S.sides[q.s].c])]),
    seg:L?[['طريقة اللعب',MODE.map(([v,l])=>['m'+v,l,S.mode===v?1:0])],['العرض',VIEW.map(([v,l])=>['s'+v,l,S.screen===v?1:0])]]:[],
-   mini:[...(S.mode>1?[['team','غيّر فريقي']]:[]),...(L&&P.size>1?TOOLS:[])]}},
+   mini:[['av','غيّر شخصيتي'],...(S.mode>1?[['team','غيّر فريقي']]:[]),...(L&&P.size>1?TOOLS:[])]}},
  on:(p,a)=>{if(subOn(p,a))return;if(a==='team'&&S.mode>1){p.s=(p.s+1)%S.mode;refresh();return save()}if(p!==leader())return;
   if(/^m[1-4]$/.test(a)&&S.mode!==+a[1]){setMode(+a[1]);refresh();save()}else if(/^s[01]$/.test(a))setScreen(+a[1])},
  next:[['يلا نبدأ',()=>{if(online().length<2)return say('تبي تلعب لحالك؟ جيب أحد معك على الأقل!',lobby);if(active().length<2)return say('كلكم في فريق واحد؟ لازم خصم!',lobby);menu()}]]})}
@@ -260,11 +271,11 @@ function qOpen(t){if(active().every(i=>G.out.has(i)))return qShow(T('none'));go(
  tv:()=>`${strip()}<p>سؤال ${G.n} من 10، بـ ${G.v} نقطة</p>${qh(G.q,'pop')}${G.q.sel?grid(G.o):''}${CLK}${G.fresh?'<p>أول 3 ثواني عليها 50 زيادة!</p>':''}${G.cold.length?`<p class="tease">متجمدين هالسؤال: ${G.cold.map(sd).join(' ')}</p>`:''}`,
  ph:p=>G.out.has(p.s)?{t:G.cold.includes(p.s)?'متجمدين!':'انقفل عليكم',s:'تفرّج وتعلّم.'}:{buzz:1},
  on:(p,a)=>{if(a==='buzz'&&!G.out.has(p.s))qAns(p)}})}
-function qAns(p){snd.buzz();const quick=G.fresh&&left>=7000?50:0;G.fresh=0;const fast=fx(p.s,'cut'),bad=x=>{snd.bad();miss(p);if(x)G.o=G.o.filter(y=>y!==x);add(p.s,-G.v/2);G.out.add(p.s);const l=T('wrong');go({shake:1,time:2.2,quiet:1,end:()=>qOpen(6),tv:()=>`<h2>غلط!</h2>${loserPic()}<p class="tease">${l}</p><p>${sd(p.s)} ناقص ${G.v/2}</p>`})};
- const bz=T('buzz');go({time:fast?4:7,mood:'tense',end:()=>bad(),tv:()=>`${qh(G.q)}${grid(G.o)}${CLK}<h2>${esc(p.name)} ضغط! ${fast?'ووقته مقصوص':''}</h2><p class="tease">${bz}</p>`,
+function qAns(p){snd.buzz();const quick=G.fresh&&left>=7000?50:0;G.fresh=0;const fast=fx(p.s,'cut'),bad=x=>{snd.bad();miss(p);if(x)G.o=G.o.filter(y=>y!==x);add(p.s,-G.v/2);G.out.add(p.s);const l=T('wrong');go({shake:1,time:2.2,quiet:1,end:()=>qOpen(6),tv:()=>`<h2>غلط!</h2>${crew([p],'sad')}<p class="tease">${l}</p><p>${sd(p.s)} ناقص ${G.v/2}</p>`})};
+ const bz=T('buzz');go({time:fast?4:7,mood:'tense',end:()=>bad(),tv:()=>`${qh(G.q)}${grid(G.o)}${CLK}<h2>${pn(p)} ضغط! ${fast?'ووقته مقصوص':''}</h2><p class="tease">${bz}</p>`,
  ph:q=>q===p?{t:'جاوب بسرعة!',vib:1,btns:G.o.map((o,i)=>['o'+i,o,''])}:{t:p.name+' يجاوب',s:q.s===p.s?'ساعده، بس لا تورّطه.':'ادع عليه بالغلط.'},
  on:(q,a)=>{if(q!==p||a[0]!=='o'||!G.o[+a[1]])return;if(G.o[+a[1]]===G.q[1]){snd.ok();add(p.s,G.v+quick);qShow(T('right'),p,quick,hit(p))}else bad(G.o[+a[1]])}})}
-function qShow(l,p,quick,hot){go({time:p?3.5:4,quiet:1,end:qNext,tv:()=>`${strip()}${qh(G.q,'','')}<p class="big pop">${esc(G.q[1])}</p>${p?`<h2>${esc(p.name)} <span dir="ltr">+${G.v+quick}</span>${quick?'، على الطاير!':''}</h2>${hot?fire3(p.s):''}`:''}<p class="tease">${l}</p>`,next:[['اللي بعده',qNext]]})}
+function qShow(l,p,quick,hot){go({time:p?3.5:4,quiet:1,end:qNext,tv:()=>`${strip()}${qh(G.q,'','')}<p class="big pop">${esc(G.q[1])}</p>${p?`<h2>${pn(p)} <span dir="ltr">+${G.v+quick}</span>${quick?'، على الطاير!':''}</h2>${hot?fire3(p.s):''}`:''}<p class="tease">${l}</p>`,next:[['اللي بعده',qNext]]})}
 function bet(){const b={},mx=i=>Math.max(100,S.sides[i].score);go({time:14,mood:'tense',end:()=>last(b),
  tv:()=>`<h2>سؤال الرهان</h2>${CLK}<p>كم تراهنون من نقاطكم؟ الصح يزيدها والغلط يحرقها.</p><div class="sides">${active().map(i=>`<div class="side" style="--c:${S.sides[i].c}">${esc(S.sides[i].name)}: ${b[i]?'راهن':'يفكر…'}</div>`).join('')}</div>`,
  ph:p=>b[p.s]?{t:'رهانكم '+b[p.s],s:'الله يستر.'}:{t:'كم رهانكم؟',btns:[...[50,100,200].filter(x=>x<mx(p.s)||x===50).map(x=>['b'+x,x+' نقطة','']),['b'+mx(p.s),'كل شي: '+mx(p.s),'hot']]},
@@ -281,7 +292,7 @@ function tNext(){
  const others=online().filter(q=>q!==p),foes=online().filter(q=>q.s!==i),solo=team.length===1;
  let w=null;if(G.g==='cnt')w=rnd(foes);else if(G.g==='ban'&&(!solo||others.length>2))w=rnd(foes);
  const t={i,p,w,open:solo&&G.g!=='cnt',list:[],skips:3,n:0,who:others.filter(q=>q!==w)};
- go({tv:()=>`${strip()}<h2>الدور على</h2><p class="big pop">${G.g==='cnt'&&!solo?esc(S.sides[i].name):esc(p.name)}</p>${w?`<p>${G.g==='cnt'?'العدّاد':'المراقب'}: ${esc(w.name)}</p>`:''}<p class="tease">${t.open?'الكل يخمّن! اللي يعرفها ياخذ 100، والممثل أو الشارح 50.':G.g==='cnt'?'جهّزوا ألسنتكم.':'فريقه بس اللي يخمّن.'}</p>${S.best[G.g]?`<p>رقم الليلة ${S.best[G.g].n}، عند ${esc(S.best[G.g].name)}. تكسره؟</p>`:both('s')}`,
+ go({tv:()=>`${strip()}<h2>الدور على</h2><p class="big pop">${G.g==='cnt'&&!solo?esc(S.sides[i].name):esc(p.name)}</p>${crew(G.g==='cnt'?team:[p])}${w?`<p>${G.g==='cnt'?'العدّاد':'المراقب'}: ${pn(w)}</p>`:''}<p class="tease">${t.open?'الكل يخمّن! اللي يعرفها ياخذ 100، والممثل أو الشارح 50.':G.g==='cnt'?'جهّزوا ألسنتكم.':'فريقه بس اللي يخمّن.'}</p>${S.best[G.g]?`<p>رقم الليلة ${S.best[G.g].n}، عند ${esc(S.best[G.g].name)}. تكسره؟</p>`:''}`,
   ph:q=>q===p?{t:'دورك!',vib:1,s:G.g==='act'?'قم قدام الكل. المشهد بيطلع في جوالك.':G.g==='ban'?'الكلمة بتطلع في جوالك.':'التحدي بيطلع على الشاشة.',btns:[['go','جاهز','ok tall']]}:q===w?{t:G.g==='cnt'?'أنت العدّاد':'أنت المراقب',vib:1,s:G.g==='cnt'?'اضغط مع كل إجابة صحيحة، وبالحلال.':'إذا قال كلمة ممنوعة اضغط الزر.'}:{t:p.name+' يستعد',s:'خلّك جاهز.'},
   on:(q,a)=>{if(q===p&&a==='go')run(t)},next:[['تخطّي الدور',tNext]]});
 }
@@ -292,8 +303,8 @@ function run(t){
  const end=()=>{if(cnt){const hit=t.n>=t.word[1];add(t.i,t.n*20+(hit?100:0));hit?snd.win():snd.bad()}
   const N=cnt?t.n:t.list.filter(x=>x[1]).length,rec=best(G.g,N,cnt?S.sides[t.i].name:t.p.name);if(rec){add(t.i,50);snd.win();confetti()}
   const l=T(cnt?(t.n>=t.word[1]?'right':'none'):N?'right':'none');
-  go({time:10,quiet:1,end:tNext,tv:()=>`${strip()}${cnt?`<h2>${t.word[0]}</h2><p class="big pop">${t.n} من ${t.word[1]}</p>`:`<h2>${esc(t.p.name)} خلّص</h2><div class="words">${t.list.map(x=>`<span class="${x[1]?'':'n'}">${x[0]}</span>`).join('')||'<span>ولا كلمة</span>'}</div>`}${rec?`<p class="pop"><b>${esc(rec)} <span dir="ltr">+50</span></b></p>`:''}<p class="tease">${l}</p>`,next:[['كمّل',tNext]]})};
- const me={time,end,mute:q=>q===t.p,tv:()=>`${strip()}${ice?'<p class="big">متجمّد!</p>':cnt?`<p class="big">${t.word[1]} ${t.word[0]}</p>`:`<h2>${esc(t.p.name)} ${G.g==='act'?'يمثّل':'يشرح'}</h2>`}${CLK}${cnt?`<p class="big">${t.n}</p>`:`<p>انعرفت ${t.list.filter(x=>x[1]).length}</p>`}${cut?'<p class="tease">وقتهم مقصوص</p>':''}${cnt?'':both('s')}`,
+  go({time:10,quiet:1,end:tNext,tv:()=>`${strip()}${cnt?`<h2>${t.word[0]}</h2><p class="big pop">${t.n} من ${t.word[1]}</p>`:`<h2>${pn(t.p)} خلّص</h2><div class="words">${t.list.map(x=>`<span class="${x[1]?'':'n'}">${x[0]}</span>`).join('')||'<span>ولا كلمة</span>'}</div>`}${rec?`<p class="pop"><b>${esc(rec)} <span dir="ltr">+50</span></b></p>`:''}<p class="tease">${l}</p>`,next:[['كمّل',tNext]]})};
+ const me={time,end,mute:q=>q===t.p,tv:()=>`${strip()}${ice?'<p class="big">متجمّد!</p>':cnt?`<p class="big">${t.word[1]} ${t.word[0]}</p>`:`<h2>${esc(t.p.name)} ${G.g==='act'?'يمثّل':'يشرح'}</h2>`}${CLK}${cnt?`<p class="big">${t.n}</p>`:`<p>انعرفت ${t.list.filter(x=>x[1]).length}</p>`}${cut?'<p class="tease">وقتهم مقصوص</p>':''}${cnt?'':crew([t.p])}`,
   ph:q=>{
    if(cnt)return q===t.w?{t:'عدّ لهم',big:t.n+' من '+t.word[1],s:t.word[0],btns:ice?[]:[['plus','+1','ok tall'],['minus','تراجع','x']]}:q.s===t.i?{t:'عدّوا بصوت عالي!',s:t.word[0]}:{t:'وتّرهم بالكلام'};
    const W=G.g==='ban'?{big:t.word[0],ban:t.word.slice(1)}:{big:t.word};
@@ -312,11 +323,11 @@ function run(t){
 function over(){
  G.end=1;S.played++;const a=active(),r=[...a].sort((x,y)=>S.sides[y].gp-S.sides[x].gp),hi=S.sides[r[0]]?.gp??0,lo=S.sides[r.at(-1)]?.gp??0,l=hi===lo?-1:rnd(r.filter(i=>S.sides[i].gp===lo));
  snd.win();if(l>=0)confetti();const wl=T('win'),ll=hi-lo<=50?'خسرتوها على الشعرة، والشعرة ما ترحم':T('lose'),span=Math.max(1,hi-lo);
- go({tv:()=>`<h2>${l<0?'تعادل! محد يستاهل الحكم':'نتيجة '+GAMES[G.i][1]}</h2><div class="bars">${r.map(i=>`<div class="pop" style="--c:${S.sides[i].c};width:${40+60*(S.sides[i].gp-lo)/span}%"><span>${esc(S.sides[i].name)}</span><span dir="ltr">${S.sides[i].gp>0?'+':''}${S.sides[i].gp}</span></div>`).join('')}</div>${l<0?'':`<p>${sd(r[0])} <span class="tease">${wl}</span></p><p>${sd(l)} <span class="tease">${ll}</span></p>`}`,
+ go({tv:()=>`<h2>${l<0?'تعادل! محد يستاهل الحكم':'نتيجة '+GAMES[G.i][1]}</h2><div class="bars">${r.map(i=>`<div class="pop" style="--c:${S.sides[i].c};width:${40+60*(S.sides[i].gp-lo)/span}%"><span>${S.mode>1?mem(i).slice(0,6).map(p=>av(p)).join(''):mem(i).map(p=>av(p)).join('')}${esc(S.sides[i].name)}</span><span dir="ltr">${S.sides[i].gp>0?'+':''}${S.sides[i].gp}</span></div>`).join('')}</div>${l<0?'':`<p>${sd(r[0])} <span class="tease">${wl}</span></p><p>${sd(l)} <span class="tease">${ll}</span></p>`}`,
   ph:p=>p.s===l?{t:'خسرتوا!',s:'استعدوا للحكم.',vib:1}:{t:l<0?'تعادل':'نجوت من الحكم'},next:l<0?[['كمّل',menu]]:[['وش تبون تسوون بالخسران؟',()=>propose(sideL(l))],['سامحناه',menu]]});
 }
 const sideL=i=>({name:S.sides[i].name,chip:sd(i),is:p=>p.s===i,pen:()=>S.sides[i].score-=100});
-const manL=(ps,name)=>({name:name||ps[0].name,chip:ps.map(p=>`<span class="chip" style="--c:${S.sides[p.s].c}">${esc(p.name)}</span>`).join(' '),is:p=>ps.includes(p),pen:()=>ps.forEach(p=>S.sides[p.s].score-=100)});
+const manL=(ps,name)=>({name:name||ps[0].name,chip:ps.map(p=>`<span class="chip" style="--c:${S.sides[p.s].c}">${pn(p)}</span>`).join(' '),is:p=>ps.includes(p),pen:()=>ps.forEach(p=>S.sides[p.s].score-=100)});
 function finish(tv,l,ph){G.end=1;S.played++;snd.win();confetti();go({tv,ph,next:l&&online().some(p=>!l.is(p))?[['وش تبون تسوون بالخسران؟',()=>propose(l)],['سامحناه',menu]]:[['كمّل',menu]]})}
 function propose(l){const own=new Map(),ok=new Set(),J=()=>online().filter(p=>!l.is(p)),fin=()=>vote(l,[...own.values()]);
  go({g:'court',time:35,end:fin,tv:()=>`<h2>وش تبون تسوون بالخسران؟</h2>${loserPic()}<p>${l.chip}</p>${CLK}<p>اكتبوا أحكامكم من الجوال. شي يضحّك، بدون خطر ولا إهانة.</p><p class="tease">وصلنا ${own.size} حكم</p>`,
@@ -329,11 +340,11 @@ function vote(l,own){let L=mix(own).slice(0,4);L=[...L,...mix(C.verdict).slice(0
  on:(p,a)=>{const i=+a.slice(1);if(l.is(p)||v.has(p.id)||a[0]!=='v'||L[i]==null)return;v.set(p.id,i);online().filter(q=>!l.is(q)).every(q=>v.has(q.id))?fin():refresh()},
  del:i=>{if(L.filter(x=>x!==null).length<2)return;L[i]=null;v.forEach((x,k)=>x===i&&v.delete(k));refresh()}});
 }
-function verdict(l,x){snd.drum();go({g:'court',shake:1,tv:()=>`<h2>حكمت الجلسة على ${esc(l.name)}</h2><p class="big pop">${esc(x)}</p>${loserPic()}`,ph:p=>l.is(p)?{t:'حكمك',big:x,vib:1}:{t:'صوّر ولا تنسى'},
+function verdict(l,x){snd.drum();go({g:'court',shake:1,tv:()=>`<h2>حكمت الجلسة على ${esc(l.name)}</h2><p class="big pop">${esc(x)}</p>${online().some(p=>l.is(p))?crew(online().filter(p=>l.is(p)),'sad'):loserPic()}`,ph:p=>l.is(p)?{t:'حكمك',big:x,vib:1}:{t:'صوّر ولا تنسى'},
  next:[['نفّذ الحكم',()=>{snd.win();confetti();menu()}],['هرب! ناقص 100',()=>{l.pen();snd.laugh();menu()}]]})}
 function final(){const r=active().sort((x,y)=>S.sides[y].score-S.sides[x].score),tie=S.sides[r[0]].score===S.sides[r[1]]?.score;snd.win();confetti();const a=T('win'),b=T('lose'),top=k=>[...P.values()].filter(p=>p[k]>1).sort((x,y)=>y[k]-x[k])[0],A=top('ok'),B=top('no');
- const aw=[A&&`<span class="chip">مخ الجلسة: ${esc(A.name)}، ${A.ok} صح</span>`,B&&`<span class="chip">ملك الغلط: ${esc(B.name)}، ${B.no} غلطات</span>`].filter(Boolean).join('');
- go({g:'',tv:()=>`<h1 class="pop">${tie?'تعادل!':esc(S.sides[r[0]].name)}</h1><p>${tie?'لازم سهرة ثانية تفصل بينكم.':'بطل الجلسة، '+a}</p>${winPic()}<div class="bars">${r.map((i,n)=>`<div class="pop" style="--c:${S.sides[i].c};width:${Math.max(40,100-n*12)}%"><span>${esc(S.sides[i].name)}</span><span dir="ltr">${S.sides[i].score}</span></div>`).join('')}</div>${aw?`<div class="row">${aw}</div>`:''}${tie?'':`<p class="tease">${esc(S.sides[r.at(-1)].name)}: ${b}</p>`}`,
+ const aw=[A&&`<span class="chip">مخ الجلسة: ${pn(A)}، ${A.ok} صح</span>`,B&&`<span class="chip">ملك الغلط: ${pn(B)}، ${B.no} غلطات</span>`].filter(Boolean).join('');
+ go({g:'',tv:()=>`<h1 class="pop">${tie?'تعادل!':esc(S.sides[r[0]].name)}</h1><p>${tie?'لازم سهرة ثانية تفصل بينكم.':'بطل الجلسة، '+a}</p>${tie?winPic():crew(mem(r[0]),'bob',4)}<div class="bars">${r.map((i,n)=>`<div class="pop" style="--c:${S.sides[i].c};width:${Math.max(40,100-n*12)}%"><span>${esc(S.sides[i].name)}</span><span dir="ltr">${S.sides[i].score}</span></div>`).join('')}</div>${aw?`<div class="row">${aw}</div>`:''}${tie?'':`<p class="tease">${esc(S.sides[r.at(-1)].name)}: ${b}</p>`}`,
  ph:p=>({t:p.s===r[0]&&!tie?'أنت البطل!':'انتهت الجلسة',s:p===B?'وأخذت لقب ملك الغلط. مبروك؟':p===A?'وأخذت لقب مخ الجلسة.':''}),next:[['جلسة جديدة',()=>{setMode(S.mode);lobby()}],['لعبة زيادة',menu]]})}
 // الألعاب الجديدة: لوحة التحدي، المليون، الشنطة، المافيا، برا السالفة
 // كل مرحلة = go({time, tv, ph, on, end, next}) ونفس محرك tv.html
@@ -375,10 +386,10 @@ function bAct(i,c,l){
  const res=(ok,g)=>{let x='';if(ok){add(i,w);snd.ok();x=`${sd(i)} ${`<b dir="ltr">+${w}</b>`}`;if(g){add(g.s,v/2);x+=` ${sd(g.s)} <b dir="ltr">+${v/2}</b>`}
    if(arm.has('pit')){const t=active().filter(y=>y!==i).sort((a,b)=>S.sides[b].score-S.sides[a].score)[0];if(t!==undefined){add(t,-v);x+=` ${sd(t)} <b dir="ltr">-${v}</b>`}}}else snd.bad();const tl=T(ok?'right':'none');
   go({time:7,quiet:1,end:bTurn,tv:()=>`${strip()}<p>المشهد</p><h2>${word}</h2>${x?`<p class="big pop">${x}</p>`:'<p>محد عرفها</p>'}<p class="tease">${tl}</p>`,next:[['كمّل',bTurn]]})};
- const play=()=>go({time:[75,55,40][l],mood:'tense',mute:q=>q===p,end:()=>res(false),tv:()=>`<p>${ACT}، ${v} نقطة</p><h2>${esc(p.name)} يمثّل</h2>${CLK}<p>${solo?'الكل يخمّن. اللي يعرفها ياخذ نص النقاط.':'فريقه بس اللي يخمّن.'}</p>${both('s')}`,
+ const play=()=>go({time:[75,55,40][l],mood:'tense',mute:q=>q===p,end:()=>res(false),tv:()=>`<p>${ACT}، ${v} نقطة</p><h2>${pn(p)} يمثّل</h2>${CLK}<p>${solo?'الكل يخمّن. اللي يعرفها ياخذ نص النقاط.':'فريقه بس اللي يخمّن.'}</p>${crew([p])}`,
   ph:q=>q===p?{big:word,s:solo?'مين عرفها؟ اضغط اسمه.':'بدون ولا كلمة!',btns:[...(solo?online().filter(x=>x!==p).map(x=>['w'+x.id,x.name,'ok']):[['ok','عرفوها!','ok tall']]),...(swap?[['skip','غيّرها، مرة وحدة','x']]:[])]}:{t:solo||q.s===i?'خمّن بصوت عالي!':'شتّت انتباههم'},
   on:(q,a)=>{if(q!==p)return;if(a==='ok'&&!solo)res(true);else if(a==='skip'&&swap){swap=0;word=take('act');refresh()}else if(solo&&a[0]==='w'){const g=byId(a.slice(1));if(g&&g!==p)res(true,g)}}});
- go({time:12,quiet:1,end:play,tv:()=>`<h2>${esc(p.name)}، قم مثّل!</h2><p>المشهد بيطلع في جواله، وعنده ${[75,55,40][l]} ثانية.</p>${both('s')}`,ph:q=>q===p?{t:'دورك تمثّل!',vib:1,btns:[['go','جاهز','ok tall']]}:{t:p.name+' يستعد'},on:(q,a)=>{if(q===p&&a==='go')play()}});
+ go({time:12,quiet:1,end:play,tv:()=>`<h2>${esc(p.name)}، قم مثّل!</h2><p>المشهد بيطلع في جواله، وعنده ${[75,55,40][l]} ثانية.</p>${crew([p])}`,ph:q=>q===p?{t:'دورك تمثّل!',vib:1,btns:[['go','جاهز','ok tall']]}:{t:p.name+' يستعد'},on:(q,a)=>{if(q===p&&a==='go')play()}});
 }
 function bQ(l,c){
  if(c===MATH)return mathQ(l);
@@ -487,7 +498,7 @@ START.mil=()=>{G.q=chairs(S.mode===1?3:4);mTurn()};
 function mTurn(){
  let c;do{if(!G.q.length)return over();c=G.q.shift()}while(!c.p.on);if(!enough())return;
  const m={...c,step:0,half:1,crowd:1,more:1};
- go({tv:()=>`${strip()}<h2>على كرسي المليون</h2><p class="big pop">${esc(m.p.name)}</p>${both('s')}`,ph:p=>p===m.p?{t:'الكرسي لك!',vib:1,s:'عندك حذف إجابتين، ورأي الجلسة، ووقت زيادة.',btns:[['go','جاهز','ok tall']]}:{t:m.p.name+' على الكرسي',s:p.s===m.i?'ساعده بصوت عالي.':'وتّره شوي.'},on:(p,a)=>{if(p===m.p&&a==='go')mNew(m)},next:[['تخطّي',mTurn]]});
+ go({tv:()=>`${strip()}<h2>على كرسي المليون</h2><p class="big pop">${esc(m.p.name)}</p>${crew([m.p])}`,ph:p=>p===m.p?{t:'الكرسي لك!',vib:1,s:'عندك حذف إجابتين، ورأي الجلسة، ووقت زيادة.',btns:[['go','جاهز','ok tall']]}:{t:m.p.name+' على الكرسي',s:p.s===m.i?'ساعده بصوت عالي.':'وتّره شوي.'},on:(p,a)=>{if(p===m.p&&a==='go')mNew(m)},next:[['تخطّي',mTurn]]});
 }
 function mNew(m){m.q=ask1(m.step<2?1:m.step<5?2:3);m.o=mix(m.q.slice(1));m.hide=new Set();m.poll=null;m.sel=-1;m.left=40;m.bet={};snd.whoosh();mAsk(m)}
 const mLad=m=>`<div class="lad">${LAD.map((l,i)=>`<span class="${i<m.step?'got':i===m.step?'at':''}">${l[0]}</span>`).join('')}</div>`;
@@ -516,7 +527,7 @@ function mRes(m){
  m.step++;if(m.step===7){add(m.i,LAD[6][1]);snd.win();confetti();return mEnd(m,'مليووون!',LAD[6][1],'العشا عليه الليلة.')}
  snd.ok();const l=T('right');go({time:4,quiet:1,end:()=>mNew(m),tv:()=>`<h2>صح!</h2><p class="big pop">${LAD[m.step-1][0]} ريال</p>${mLad(m)}<p class="tease">${l}</p>${m.step===2||m.step===4?'<p>وصل نقطة أمان.</p>':''}${m.w}`,ph:p=>({t:p===m.p?'صح! كمّل':'جابها صح'})});
 }
-const mEnd=(m,t,v,l)=>go({time:8,quiet:1,end:mTurn,tv:()=>`${strip()}<h2>${t}</h2><p class="big pop">${esc(m.p.name)} <span dir="ltr">+${v}</span></p><p class="tease">${esc(l)}</p>${m.w||''}`,next:[['كمّل',mTurn]]});
+const mEnd=(m,t,v,l)=>go({time:8,quiet:1,end:mTurn,tv:()=>`${strip()}<h2>${t}</h2><p class="big pop">${pn(m.p)} <span dir="ltr">+${v}</span></p><p class="tease">${esc(l)}</p>${m.w||''}`,next:[['كمّل',mTurn]]});
 
 /* ---------- الشنطة ---------- */
 const BAGS=[-200,1,5,10,50,100,150,200,300,500,750,1000];
@@ -525,7 +536,7 @@ const gTv=b=>`<div class="bags">${b.v.map((_,i)=>`<button data-tap="${i}" class=
 function gTurn(){
  let c;do{if(!G.q.length)return over();c=G.q.shift()}while(!c.p.on);if(!enough())return;
  const b={...c,v:mix(BAGS),open:new Set(),gone:[],own:null,r:0,need:4,msg:''},own=i=>{if(i<0||i>11)return;b.own=i;snd.cash();gOpen(b)};
- go({time:30,end:()=>own(Math.floor(Math.random()*12)),tap:v=>own(+v),tv:()=>`<h2>${esc(b.p.name)}، اختر شنطتك</h2>${gTv(b)}${CLK}`,ph:p=>p===b.p?{t:'اختر شنطتك',vib:1,cols:4,btns:b.v.map((_,i)=>['b'+i,''+(i+1),''])}:{t:b.p.name+' يختار شنطته',s:'في وحدة منها مقلب: ناقص 200.'},on:(p,a)=>{if(p===b.p&&/^b\d+$/.test(a))own(+a.slice(1))}});
+ go({time:30,end:()=>own(Math.floor(Math.random()*12)),tap:v=>own(+v),tv:()=>`<h2>${pn(b.p)}، اختر شنطتك</h2>${gTv(b)}${CLK}`,ph:p=>p===b.p?{t:'اختر شنطتك',vib:1,cols:4,btns:b.v.map((_,i)=>['b'+i,''+(i+1),''])}:{t:b.p.name+' يختار شنطته',s:'في وحدة منها مقلب: ناقص 200.'},on:(p,a)=>{if(p===b.p&&/^b\d+$/.test(a))own(+a.slice(1))}});
 }
 const gFree=b=>b.v.map((_,i)=>i).filter(i=>i!==b.own&&!b.open.has(i));
 function gOpen(b){
@@ -544,12 +555,12 @@ function gOffer(b){
   ph:p=>p===b.p?{t:'تبيع بـ '+off+'؟',vib:1,btns:[['deal','بعت!','ok tall'],['no','ما أبيع','hot tall']]}:v.has(p.id)?{t:'وصلت نصيحتك'}:{t:'وش تنصحه؟',btns:[['y','بيع',''],['n','لا تبيع','']]},
   on:(p,a)=>{if(p===b.p)return a==='deal'?deal():a==='no'?no():0;if((a==='y'||a==='n')&&!v.has(p.id)){v.set(p.id,a);refresh()}}});
 }
-const gEnd=(b,t,v,l)=>go({time:9,quiet:1,end:gTurn,tv:()=>`${strip()}<h2>${t}</h2><p class="big pop">${esc(b.p.name)} <span dir="ltr">${v>0?'+':''}${v}</span></p><p class="tease">${l}</p>`,next:[['كمّل',gTurn]]});
+const gEnd=(b,t,v,l)=>go({time:9,quiet:1,end:gTurn,tv:()=>`${strip()}<h2>${t}</h2><p class="big pop">${pn(b.p)} <span dir="ltr">${v>0?'+':''}${v}</span></p><p class="tease">${l}</p>`,next:[['كمّل',gTurn]]});
 
 /* ---------- المافيا ---------- */
 const ROLE={maf:['مافيا','اتفقوا على ضحية كل ليلة، وفي النهار مثّلوا البراءة.'],doc:['الطبيب','كل ليلة تحمي واحد. ما تقدر تحمي نفس الشخص ليلتين ورا بعض.'],old:['الشايب','كل ليلة تكشف واحد: مافيا ولا بريء.'],cit:['مواطن','ما عندك قدرات، بس عندك لسان وصوت.']};
 const live=()=>G.ps.filter(p=>!G.dead.has(p)),mafs=()=>live().filter(p=>G.R.get(p)==='maf');
-const people=()=>`<div class="row">${G.ps.map(p=>`<span class="chip ${G.dead.has(p)?'off':''}" style="--c:${S.sides[p.s].c}">${esc(p.name)}${G.dead.has(p)?'، برا':''}</span>`).join('')}</div>`;
+const people=()=>`<div class="row">${G.ps.map(p=>`<span class="chip ${G.dead.has(p)?'off':''}" style="--c:${S.sides[p.s].c}">${pn(p)}${G.dead.has(p)?'، برا':''}</span>`).join('')}</div>`;
 const most=v=>{const c=new Map();v.forEach(x=>c.set(x,(c.get(x)||0)+1));const m=Math.max(0,...c.values());return[...c].filter(x=>x[1]===m).map(x=>x[0])};
 const role=(p,x)=>!G.R.has(p)?{t:'أنت متفرج هالجولة'}:G.dead.has(p)?{t:'أنت برا اللعبة',s:'تفرّج بصمت، والميت ما يتكلم.'}:x;
 START.maf=()=>{
@@ -573,14 +584,14 @@ function night(){
 const won=()=>!mafs().length?'cit':mafs().length>=live().length-mafs().length?'maf':null;
 function morning(d,tried){
  d?snd.shot():snd.ok();const l=d?rnd(C.dead):tried?rnd(C.safe):'المافيا ما اتفقت على أحد. حتى الشر يبي له تنظيم.',nx=()=>won()?mafEnd():talk();
- go({tv:()=>`<h2>طلع الصبح</h2><p class="big pop">${d?esc(d.name)+' راح ضحية':'محد مات!'}</p><p class="tease">${l}</p>${people()}`,ph:p=>p===d?{t:'صادوك الليلة',vib:1,s:'لا تعلّم أحد بشي!'}:G.info&&G.info.p===p&&!G.dead.has(p)?{t:'كشفك الليلة',big:G.info.x}:role(p,{t:d?d.name+' راح ضحية':'محد مات'}),next:[['كمّل',nx]]});
+ go({tv:()=>`<h2>طلع الصبح</h2><p class="big pop">${d?pn(d)+' راح ضحية':'محد مات!'}</p><p class="tease">${l}</p>${people()}`,ph:p=>p===d?{t:'صادوك الليلة',vib:1,s:'لا تعلّم أحد بشي!'}:G.info&&G.info.p===p&&!G.dead.has(p)?{t:'كشفك الليلة',big:G.info.x}:role(p,{t:d?d.name+' راح ضحية':'محد مات'}),next:[['كمّل',nx]]});
 }
 function talk(){const tk=rnd(C.talk).replace('%',esc(rnd(live()).name));go({time:live().length<6?100:150,end:trial,tv:()=>`<h2>النقاش مفتوح</h2>${people()}${CLK}<p class="tease">${tk}</p>`,ph:p=>role(p,{t:'مين المافيا؟',s:G.info&&G.info.p===p?'تذكر: '+G.info.x:'لا توري أحد جوالك.'}),next:[['للتصويت',trial]]})}
 function trial(){
  const v=new Map(),al=live(),end=()=>{
   const m=most([...v.values()]),out=m.length===1&&m[0]!=='no'?m[0]:null;v.forEach((x,p)=>{if(x!=='no'&&G.R.get(p)!=='maf'&&G.R.get(x)!=='maf')G.wrong.set(p,(G.wrong.get(p)||0)+1)});
   if(out)G.dead.add(out);snd.drum();const bad=out&&G.R.get(out)==='maf';
-  go({shake:1,tv:()=>`<h2>${out?'حكم المجلس على '+esc(out.name):'ما اتفقتوا على أحد'}</h2><p class="big pop">${out?(bad?'كان مافيا!':'كان بريء! ('+ROLE[G.R.get(out)][0]+')'):'المافيا مبسوطة'}</p><p class="tease">${out?bad?T('right'):T('wrong'):T('none')}</p>${people()}`,ph:p=>role(p,{t:out?out.name+(bad?' كان مافيا':' كان بريء'):'محد طلع'}),next:[['كمّل',()=>won()?mafEnd():night()]]})};
+  go({shake:1,tv:()=>`<h2>${out?'حكم المجلس على '+pn(out):'ما اتفقتوا على أحد'}</h2><p class="big pop">${out?(bad?'كان مافيا!':'كان بريء! ('+ROLE[G.R.get(out)][0]+')'):'المافيا مبسوطة'}</p><p class="tease">${out?bad?T('right'):T('wrong'):T('none')}</p>${people()}`,ph:p=>role(p,{t:out?out.name+(bad?' كان مافيا':' كان بريء'):'محد طلع'}),next:[['كمّل',()=>won()?mafEnd():night()]]})};
  go({time:40,mood:'tense',end,tv:()=>`<h2>صوّتوا: مين يطلع؟</h2>${people()}${CLK}<p>صوّت ${v.size} من ${al.length}</p>`,ph:p=>role(p,v.has(p)?{t:'انحسب صوتك'}:{t:'مين يطلع؟',cols:2,btns:[...al.filter(q=>q!==p).map(q=>['q'+q.id,q.name,'']),['no','ولا أحد','x']]}),
   on:(p,a)=>{const q=a==='no'?'no':a[0]==='q'?byId(a.slice(1)):null;if(!al.includes(p)||v.has(p)||!q||q===p||q!=='no'&&!al.includes(q))return;v.set(p,q);al.filter(z=>z.on).every(z=>v.has(z))?end():refresh()}});
 }
@@ -588,7 +599,7 @@ function mafEnd(){
  const w=won(),M=G.ps.filter(p=>G.R.get(p)==='maf'),Z=G.ps.filter(p=>G.R.get(p)!=='maf');let l;
  if(w==='cit'){Z.forEach(p=>add(p.s,100));l=manL(M,M.length>1?'المافيا':M[0].name)}
  else{M.forEach(p=>add(p.s,300));const x=[...G.wrong].sort((a,b)=>b[1]-a[1])[0];l=manL([x?x[0]:rnd(Z)])}
- finish(()=>`<h1 class="pop">${w==='cit'?'فاز الشعب!':'فازت المافيا!'}</h1><div class="words">${G.ps.map(p=>`<span>${esc(p.name)}: ${ROLE[G.R.get(p)][0]}</span>`).join('')}</div><p>${w==='cit'?'كل بريء +100':'كل مافيا +300'}</p><p>الخسران: ${l.chip} <span class="tease">${w==='cit'?'انكشفتوا يا فنانين.':'أكثر واحد صوّت غلط!'}</span></p>`,l,p=>l.is(p)?{t:'أنت الخسران!',vib:1}:{t:w==='cit'?'فاز الشعب':'فازت المافيا'});
+ finish(()=>`<h1 class="pop">${w==='cit'?'فاز الشعب!':'فازت المافيا!'}</h1><div class="words">${G.ps.map(p=>`<span>${pn(p)}: ${ROLE[G.R.get(p)][0]}</span>`).join('')}</div><p>${w==='cit'?'كل بريء +100':'كل مافيا +300'}</p><p>الخسران: ${l.chip} <span class="tease">${w==='cit'?'انكشفتوا يا فنانين.':'أكثر واحد صوّت غلط!'}</span></p>`,l,p=>l.is(p)?{t:'أنت الخسران!',vib:1}:{t:w==='cit'?'فاز الشعب':'فازت المافيا'});
 }
 
 /* ---------- برا السالفة ---------- */
@@ -602,20 +613,20 @@ function ask(){
  const n=G.ps.length;while(G.pair<n&&!(G.ps[G.pair].on&&G.ps[(G.pair+1)%n].on))G.pair++;
  if(G.pair>=n)return go({tv:()=>`<h2>خلصت جولة الأسئلة</h2><p>تبون جولة زيادة، ولا عرفتوه؟</p>${both('s')}`,ph:()=>({t:'مين برا السالفة؟'}),next:[['للتصويت',accuse],['جولة أسئلة ثانية',()=>{G.ps=mix(G.ps);G.pair=0;ask()}]]});
  const a=G.ps[G.pair],b=G.ps[(G.pair+1)%n],nx=()=>{G.pair++;ask()};
- go({time:45,end:nx,tv:()=>`<p>السالفة عن: ${G.cat}</p><h2>${esc(a.name)} يسأل ${esc(b.name)}</h2>${CLK}<p class="tease">سؤال ذكي: يكشف اللي برا، وما يفضح الكلمة.</p>`,ph:p=>p===a?{t:'اسأل '+b.name,vib:1,btns:[['nx','خلصنا، اللي بعده','ok']]}:p===b?{t:a.name+' يسألك',vib:1,s:'جاوب وأنت واثق.'}:{t:'ركّز في الجواب'},on:(p,x)=>{if(x==='nx'&&p===a)nx()},next:[['التصويت الحين',accuse]]});
+ go({time:45,end:nx,tv:()=>`<p>السالفة عن: ${G.cat}</p><h2>${pn(a)} يسأل ${pn(b)}</h2>${CLK}<p class="tease">سؤال ذكي: يكشف اللي برا، وما يفضح الكلمة.</p>`,ph:p=>p===a?{t:'اسأل '+b.name,vib:1,btns:[['nx','خلصنا، اللي بعده','ok']]}:p===b?{t:a.name+' يسألك',vib:1,s:'جاوب وأنت واثق.'}:{t:'ركّز في الجواب'},on:(p,x)=>{if(x==='nx'&&p===a)nx()},next:[['التصويت الحين',accuse]]});
 }
 function accuse(){
  const v=new Map(),J=()=>G.ps.filter(p=>p.on),end=()=>{const m=most([...v.values()]);snd.drum();const hit=m.length===1&&m[0]===G.x;G.v=v;
-  go({time:4,quiet:1,end:()=>hit&&G.x.on?guess():outEnd(hit,false),tv:()=>`<h2>اللي برا السالفة هو…</h2><p class="big pop">${esc(G.x.name)}</p><p>${hit?'صدتوه! بس عنده فرصة أخيرة.':'وأفلت منكم!'}</p>`,ph:()=>({t:G.x.name})})};
+  go({time:4,quiet:1,end:()=>hit&&G.x.on?guess():outEnd(hit,false),tv:()=>`<h2>اللي برا السالفة هو…</h2><p class="big pop">${esc(G.x.name)}</p>${crew([G.x])}<p>${hit?'صدتوه! بس عنده فرصة أخيرة.':'وأفلت منكم!'}</p>`,ph:()=>({t:G.x.name})})};
  go({time:35,mood:'tense',end,tv:()=>`<h2>مين برا السالفة؟</h2>${CLK}<p>صوّت ${v.size} من ${J().length}</p>${both('s')}`,ph:p=>!G.ps.includes(p)?{t:'أنت متفرج هالجولة'}:v.has(p)?{t:'انحسب صوتك'}:{t:'مين برا السالفة؟',cols:2,btns:J().filter(q=>q!==p).map(q=>['q'+q.id,q.name,''])},
   on:(p,a)=>{const q=a[0]==='q'&&byId(a.slice(1));if(!G.ps.includes(p)||v.has(p)||!q||q===p||!G.ps.includes(q))return;v.set(p,q);J().every(z=>v.has(z))?end():refresh()}});
 }
 function guess(){const o=mix([G.w,...mix(C.out[G.cat].filter(x=>x!==G.w)).slice(0,7)]);
- go({time:25,mood:'tense',end:()=>outEnd(true,false),tv:()=>`<h2>${esc(G.x.name)}، وش السالفة؟</h2><div class="opts">${o.map(x=>`<div>${x}</div>`).join('')}</div>${CLK}`,ph:p=>p===G.x?{t:'وش الكلمة؟',vib:1,cols:2,btns:o.map((x,i)=>['o'+i,x,''])}:{t:'لا تعطونه تلميح!'},on:(p,a)=>{if(p===G.x&&a[0]==='o'&&o[+a[1]])outEnd(true,o[+a[1]]===G.w)}})}
+ go({time:25,mood:'tense',end:()=>outEnd(true,false),tv:()=>`<h2>${pn(G.x)}، وش السالفة؟</h2><div class="opts">${o.map(x=>`<div>${x}</div>`).join('')}</div>${CLK}`,ph:p=>p===G.x?{t:'وش الكلمة؟',vib:1,cols:2,btns:o.map((x,i)=>['o'+i,x,''])}:{t:'لا تعطونه تلميح!'},on:(p,a)=>{if(p===G.x&&a[0]==='o'&&o[+a[1]])outEnd(true,o[+a[1]]===G.w)}})}
 function outEnd(hit,know){
  const right=[...G.v].filter(([p,q])=>q===G.x&&p!==G.x).map(x=>x[0]);right.forEach(p=>add(p.s,100));const n=hit?know?150:0:250;if(n)add(G.x.s,n);
  const bad=[...G.v.keys()].filter(p=>p!==G.x&&!right.includes(p)),l=n?bad.length?manL([rnd(bad)]):null:manL([G.x]);
- finish(()=>`<h2>${hit?know?'انصاد، بس عرف السالفة!':'انصاد وما عرف السالفة!':'خدعكم كلكم!'}</h2><p class="big pop">${G.w}</p><p>${esc(G.x.name)} <b dir="ltr">+${n}</b>، وكل واحد كشفه +100 (${right.length})</p>${l?`<p>الخسران: ${l.chip} <span class="tease">${T('lose')}</span></p>`:''}`,l,p=>l&&l.is(p)?{t:'أنت الخسران!',vib:1}:{t:'السالفة كانت',big:G.w});
+ finish(()=>`<h2>${hit?know?'انصاد، بس عرف السالفة!':'انصاد وما عرف السالفة!':'خدعكم كلكم!'}</h2><p class="big pop">${G.w}</p><p>${pn(G.x)} <b dir="ltr">+${n}</b>، وكل واحد كشفه +100 (${right.length})</p>${l?`<p>الخسران: ${l.chip} <span class="tease">${T('lose')}</span></p>`:''}`,l,p=>l&&l.is(p)?{t:'أنت الخسران!',vib:1}:{t:'السالفة كانت',big:G.w});
 }
 
 /* ---------- تحدي الصور ---------- */
@@ -636,7 +647,7 @@ function pNext(){
    return`<span class="chip" style="--c:${S.sides[s].c}">${esc(S.sides[s].name)} <b dir="ltr">${a.n>0?'+':''}${a.n}</b></span>`});
   any?snd.ok():snd.bad();const flop=Object.values(an).filter(a=>a.x!==p[2]&&a.ms<5000)[0];
   const tl=flop&&Math.random()<.6?rnd(C.rush).replace('%',esc(flop.p.name)):fast&&fast.ms<5000?rnd(C.quick).replace('%',esc(fast.p.name)):T(any?'right':'none');
-  go({time:7,quiet:1,end:pNext,tv:()=>`${few4?strip():''}<div class="pg">${img(p[3],'pi')}<div><p>الجواب</p><p class="big pop">${p[2]}</p>${fast?`<p>أسرع واحد: <b>${esc(fast.p.name)}</b> في ${(fast.ms/1000).toFixed(1)} ثانية</p>`:''}<div class="row">${L.join('')}</div>${hot}<p class="tease">${tl}</p></div></div>`,
+  go({time:7,quiet:1,end:pNext,tv:()=>`${few4?strip():''}<div class="pg">${img(p[3],'pi')}<div><p>الجواب</p><p class="big pop">${p[2]}</p>${fast?`<p>أسرع واحد: <b>${pn(fast.p)}</b> في ${(fast.ms/1000).toFixed(1)} ثانية</p>`:''}<div class="row">${L.join('')}</div>${hot}<p class="tease">${tl}</p></div></div>`,
    ph:q=>{const a=an[q.s];return a?{t:a.n>0?'صح عليكم!':'غلط!',big:(a.n>0?'زاد ':'ناقص ')+Math.abs(a.n),s:'الجواب: '+p[2],vib:1}:{t:'نمتوا عليها',big:p[2]}},next:[['اللي بعدها',pNext]]})};
  go({time:20,end,step:at,at:0,tv:()=>`<div class="pg">${img(p[3],'pi rv')}<div><p>صورة ${G.n} من ${PLV.length}</p><h2>${t}</h2><div class="dec">${VAL.map((x,j)=>`<span class="${j<at()?'x':j===at()?'at':''}">${x}</span>`).join('')}</div><div class="opts">${o.map(x=>`<div>${x}</div>`).join('')}</div>${CLK}<p>${Object.keys(an).length?`جاوب ${Object.keys(an).length} من ${active().length}. `:''}${cut?'بسرعة، باقي لكم 6 ثواني!':'كل 5 ثواني تنقص، وأول جواب يستعجل الباقين.'} الغلط ناقص ${v/2}.</p></div></div>`,
   ph:q=>an[q.s]?{t:'انحسب جوابكم',big:an[q.s].x,s:an[q.s].p.name+` جاوب بـ ${an[q.s].v}. إذا غلط، تعرفون مين تلومون.`}:{t:t,s:`بدري تاخذ ${VAL[0]}، ومتأخر ${VAL[3]}. الغلط ناقص ${v/2}.`,cols:2,btns:o.map((x,j)=>['o'+j,x,''])},
@@ -693,12 +704,12 @@ START.coin=()=>rounds(4,(n,of)=>{const q=ask1([1,1,2,2][n-1]),o=opts(q),c={},ok=
 START.bid=()=>rounds(3,(n,of)=>{const L=chairs(2);if(L.length<2)return over();const t=take('cnt')[0],[A,B]=mix(L),nm=x=>S.sides[x.i].name;let b=0,w=A;
  const other=()=>w===A?B:A,trap=()=>{const d=other(),mate=mix(mem(d.i).filter(p=>p!==d.p))[0]||mem(d.i)[0]||d.p,cn=w.p;let c=0;snd.laugh();
   const fin=()=>{const ok=c>=b;add(ok?d.i:w.i,200);ok?snd.win():snd.bad();const l=T(ok?'right':'lose');go({time:8,quiet:1,end:G.nx,tv:()=>`${st()}<h2>${ok?'فلت منها!':'تورّط!'}</h2><p class="big pop">${c} من ${b}</p><div class="row">${chipN(ok?d.i:w.i,200)}</div><p class="tease">${l}</p>`,next:[['كمّل',G.nx]]})};
-  go({time:7,quiet:1,end:()=>go({time:35,mood:'tense',end:fin,tv:()=>`<h2>${esc(mate.name)}، عدّ ${b}</h2><p class="big">${t}</p>${CLK}<p class="big">${c}</p>`,mir:()=>`<p class="big">${b} ${t}</p>${CLK}<p class="big">${c}</p>`,
+  go({time:7,quiet:1,end:()=>go({time:35,mood:'tense',end:fin,tv:()=>`<h2>${pn(mate)}، عدّ ${b}</h2><p class="big">${t}</p>${CLK}<p class="big">${c}</p>`,mir:()=>`<p class="big">${b} ${t}</p>${CLK}<p class="big">${c}</p>`,
     ph:p=>p===cn?{t:'عدّ له بالحلال',big:c+' من '+b,btns:[['plus','+1','ok tall'],['minus','تراجع','x']]}:p===mate?{t:'عدّ بصوت عالي!',s:t}:{t:p.s===d.i?'شجّعه، بدون غش':'وتّره بالكلام'},
     on:(p,a)=>{if(p!==cn)return;if(a==='plus'){c++;snd.tick();if(c>=b)return fin()}else if(a==='minus'&&c)c--;refresh()},next:[['خلّص',()=>fin()]]}),
-   tv:()=>`<h2>روح أنت!</h2><p class="big pop">${esc(mate.name)} تورّط بـ ${b}</p><p>${t}</p>`,ph:p=>p===mate?{t:'أنت اللي تعدّ!',vib:1,big:b+' '+t}:{t:mate.name+' تورّط'}})};
+   tv:()=>`<h2>روح أنت!</h2><p class="big pop">${pn(mate)} تورّط بـ ${b}</p><p>${t}</p>`,ph:p=>p===mate?{t:'أنت اللي تعدّ!',vib:1,big:b+' '+t}:{t:mate.name+' تورّط'}})};
  const say1=k=>{if(b+k>30)return;b+=k;w=other();snd.tick();turn()};
- function turn(){const me=w;go({time:20,mood:'tense',mute:q=>q===A.p||q===B.p,end:()=>b?trap():say1(3),tv:()=>`${st()}<p>ورطة ${n} من ${of}</p><h2>${esc(A.p.name)} ضد ${esc(B.p.name)}</h2><p>السؤال عندهم بس، وربعهم ما يدرون</p><h1 class="pop">${b||'؟'}</h1>${CLK}<p>الدور على ${sd(me.i)}</p>`,
+ function turn(){const me=w;go({time:20,mood:'tense',mute:q=>q===A.p||q===B.p,end:()=>b?trap():say1(3),tv:()=>`${st()}<p>ورطة ${n} من ${of}</p><h2>${pn(A.p)} ضد ${pn(B.p)}</h2><p>السؤال عندهم بس، وربعهم ما يدرون</p><h1 class="pop">${b||'؟'}</h1>${CLK}<p>الدور على ${sd(me.i)}</p>`,
   ph:p=>p===me.p?{t:b?`وصلت ${b}، ترفع؟`:'كم تقدرون تعدّون؟',s:t,vib:1,cols:b?1:3,btns:b?[...(b+1<=30?[['r1','أرفعها إلى '+(b+1),'ok']]:[]),...(b+3<=30?[['r3','أرفعها إلى '+(b+3),'ok']]:[]),['go','روح أنت!','hot']]:[['r3','3',''],['r5','5',''],['r7','7','']]}:p===other().p?{t:'خصمك يفكر',s:t}:{t:'جهّز نفسك، ممكن تتورط'},
   on:(p,a)=>{if(p!==me.p)return;if(a==='go'&&b)return trap();if((b?['r1','r3']:['r3','r5','r7']).includes(a))say1(+a[1])}})}
  turn()});
@@ -708,7 +719,7 @@ const norm=x=>x.toLowerCase().replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أ�
 START.mind=()=>rounds(5,(n,of)=>{const same=n%2,q=take('mind'),an=new Map(),J=()=>online(),rule=same?'لازم تكتبون نفس الشي!':'لازم كل واحد يكتب شي مختلف!';
  const end=()=>{const pt={},hitP=new Set(),all=J();for(const s of active()){const team=mem(s),grp=team.length>1?team:all;let k=0;team.forEach(p=>{const a=norm(an.get(p.id)||'');if(!a)return;const m=grp.some(z=>z!==p&&norm(an.get(z.id)||'')===a);if(same?m:!m){k++;hitP.add(p.id)}});pt[s]=Math.round(100*k/team.length/10)*10;if(pt[s])add(s,pt[s])}
   hitP.size?snd.ok():snd.laugh();const l=T(hitP.size?'right':'none');
-  go({time:12,quiet:1,end:G.nx,tv:()=>`${st()}<p>${q}. ${rule}</p><div class="row">${all.map(p=>`<span class="chip ${hitP.has(p.id)?'':'off'}" style="--c:${S.sides[p.s].c}">${esc(p.name)}: ${esc(an.get(p.id)||'ولا شي')}</span>`).join('')}</div><div class="row">${active().map(s=>chipN(s,pt[s])).join('')}</div><p class="tease">${l}</p>`,ph:p=>({t:hitP.has(p.id)?'ضبطت معك!':'مخك في وادي ثاني'}),next:[['كمّل',G.nx]]})};
+  go({time:12,quiet:1,end:G.nx,tv:()=>`${st()}<p>${q}. ${rule}</p><div class="row">${all.map(p=>`<span class="chip ${hitP.has(p.id)?'':'off'}" style="--c:${S.sides[p.s].c}">${pn(p)}: ${esc(an.get(p.id)||'ولا شي')}</span>`).join('')}</div><div class="row">${active().map(s=>chipN(s,pt[s])).join('')}</div><p class="tease">${l}</p>`,ph:p=>({t:hitP.has(p.id)?'ضبطت معك!':'مخك في وادي ثاني'}),next:[['كمّل',G.nx]]})};
  go({time:35,end,tv:()=>`${st()}<p>جولة ${n} من ${of}</p><h2>${q}</h2><p class="big pop">${rule}</p>${CLK}<p>كتب ${an.size} من ${J().length}، والكلام ممنوع.</p>`,
   ph:p=>an.has(p.id)?{t:'وصل جوابك',big:an.get(p.id)}:{t:q,s:rule,input:{ph:'أول شي يجي ببالك',go:'أرسل',max:24}},
   on:(p,a,x)=>{x=x.trim().slice(0,24);if(a!=='text'||!x||an.has(p.id))return;an.set(p.id,x);snd.tick();J().every(z=>an.has(z.id))?end():refresh()}})});
@@ -725,11 +736,11 @@ START.lie=()=>rounds(5,(n,of)=>{const [q,tr,...fk]=take('lie'),L=new Map(),bad={
   on:(p,a,x)=>{x=x.trim().slice(0,30);if(a!=='text'||!x||L.has(p.id))return;if(norm(x)===norm(tr)){bad[p.id]=1;return refresh()}L.set(p.id,x);snd.tick();online().every(z=>L.has(z.id))?pickR():refresh()}})});
 
 START.taste=()=>{const who=mix(online()).slice(0,6);rounds(Math.max(4,who.length),(n,of)=>{let me=who[(n-1)%who.length];if(!me.on)me=rnd(online());const [q,...o]=take('taste'),v=new Map(),J=()=>online();
- const end=()=>{if(!v.has(me.id)){snd.bad();return go({time:5,quiet:1,end:G.nx,tv:()=>`<h2>${esc(me.name)} ما اختار!</h2><p class="tease">حتى هو ما يعرف نفسه.</p>`,next:[['كمّل',G.nx]]})}
+ const end=()=>{if(!v.has(me.id)){snd.bad();return go({time:5,quiet:1,end:G.nx,tv:()=>`<h2>${pn(me)} ما اختار!</h2><p class="tease">حتى هو ما يعرف نفسه.</p>`,next:[['كمّل',G.nx]]})}
   const c=v.get(me.id),good=p=>p!==me&&v.get(p.id)===c,L=[];let any=0;active().forEach(s=>{const A=mem(s).filter(p=>p!==me);if(!A.length)return;const k=A.filter(good).length;any+=k;const x=Math.round(100*k/A.length/10)*10;if(x)add(s,x);L.push(chipN(s,x))});if(!any){add(me.s,150);L.push(chipN(me.s,150))}
   any?snd.ok():snd.laugh();const l=any?T('right'):me.name+' طلع لغز، ومحد يعرفه';
-  go({time:10,quiet:1,end:G.nx,tv:()=>`${st()}<p>${esc(me.name)}: ${q}</p><p class="big pop">${o[c]}</p><p>${any?'عرفه: '+J().filter(good).map(p=>esc(p.name)).join('، '):'محد عرفه!'}</p><div class="row">${L.join('')}</div><p class="tease">${esc(l)}</p>`,ph:p=>({t:p===me?(any?'انكشفت':'أنت لغز!'):good(p)?'تعرفه زين!':'ما تعرف خويك',big:o[c]}),next:[['كمّل',G.nx]]})};
- go({time:30,end,mir:()=>`${st()}<p>${n} من ${of}</p><h2>كم تعرفون ${esc(me.name)}؟</h2>${CLK}`,tv:()=>`${st()}<p>${n} من ${of}</p><h2>كم تعرفون ${esc(me.name)}؟</h2><p class="big pop">${q}</p><div class="opts">${o.map(x=>`<div>${x}</div>`).join('')}</div>${CLK}<p>اختار ${v.size} من ${J().length}</p>`,
+  go({time:10,quiet:1,end:G.nx,tv:()=>`${st()}<p>${pn(me)}: ${q}</p><p class="big pop">${o[c]}</p><p>${any?'عرفه: '+J().filter(good).map(p=>esc(p.name)).join('، '):'محد عرفه!'}</p><div class="row">${L.join('')}</div><p class="tease">${esc(l)}</p>`,ph:p=>({t:p===me?(any?'انكشفت':'أنت لغز!'):good(p)?'تعرفه زين!':'ما تعرف خويك',big:o[c]}),next:[['كمّل',G.nx]]})};
+ go({time:30,end,mir:()=>`${st()}<p>${n} من ${of}</p><h2>كم تعرفون ${pn(me)}؟</h2>${CLK}`,tv:()=>`${st()}<p>${n} من ${of}</p><h2>كم تعرفون ${pn(me)}؟</h2><p class="big pop">${q}</p><div class="opts">${o.map(x=>`<div>${x}</div>`).join('')}</div>${CLK}<p>اختار ${v.size} من ${J().length}</p>`,
   ph:p=>v.has(p.id)?{t:'انحسب اختيارك'}:{t:p===me?'اختر بصدق، وبالسر':'وش بيختار '+me.name+'؟',s:q,vib:p===me?1:0,btns:o.map((x,i)=>['o'+i,x,''])},
   on:(p,a)=>{const i=+a.slice(1);if(v.has(p.id)||a[0]!=='o'||!o[i])return;v.set(p.id,i);J().every(z=>v.has(z.id))?end():refresh()}})})};
 
@@ -748,7 +759,7 @@ START.code=()=>{
  G.w=[];while(G.w.length<25){const w=take('code');if(!G.w.includes(w))G.w.push(w)}
  const f=rnd([0,1]);G.k=mix([...Array(9).fill(f),...Array(8).fill(1-f),...Array(7).fill(2),3]);G.turn=f;G.open=new Set();G.knew=new Set();G.note='';
  G.sp=[0,1].map(s=>mix(mem(s)).sort((a,b)=>a.turns-b.turns)[0].id);
- const nm=s=>esc(byId(G.sp[s])?.name||'');
+ const nm=s=>{const p=byId(G.sp[s]);return p?pn(p):''};
  go({time:40,quiet:1,end:cGo,tv:()=>`<h2>مين السباي ماستر؟</h2><div class="row">${[0,1].map(s=>`<h2 class="pop">${sd(s)} ${nm(s)}</h2>`).join('')}</div><p>السباي يشوف الخريطة ويعطي التلميحات، وما يشوف شات فريقه.</p>${both('s')}`,
   ph:p=>G.sp[p.s]===p.id?{t:'أنت السباي ماستر!',vib:1,s:'بتطلع لك الخريطة. الشات مقفل عليك لين تخلص اللعبة.'}:{t:(byId(G.sp[p.s])?.name||'')+' هو السباي',s:'تشاوروا في شات الفريق، وهو ما يشوفه.',btns:[['me','أنا أصير السباي','x']]},
   on:(p,a)=>{if(a==='me'){G.sp[p.s]=p.id;snd.whoosh();refresh()}},next:[['ابدأ الشفرة',cGo]]});
@@ -759,7 +770,7 @@ function cClue(){
  const s=G.turn;let sp=byId(G.sp[s]);
  if(!sp||!sp.on){const m=cOps(s);if(m.length>1){sp=m[0];G.sp[s]=sp.id;G.knew.add(sp.id)}}
  if(!sp||!sp.on||!cOps(s).length)return go({tv:()=>`${cTop()}<h2>${sd(s)} ناقصين لاعبين</h2><p>انتظروهم يرجعون، أو الليدر يرجع للقائمة.</p>`,next:[['رجعوا، نكمل',cClue]]});
- let w='',err='';const head=()=>`${cTop()}${G.note?`<p class="tease">${G.note}</p>`:''}<h2>${esc(sp.name)} يجهّز التلميح</h2>`;
+ let w='',err='';const head=()=>`${cTop()}${G.note?`<p class="tease">${G.note}</p>`:''}<h2>${pn(sp)} يجهّز التلميح</h2>`;
  go({time:120,end:()=>cSwap(`السباي ${esc(sp.name)} نام، وراح الدور`),tv:()=>`<div class="ch">${head()}${CLK}</div>${cBoard()}`,mir:()=>`${head()}${CLK}`,
   ph:p=>p===sp?w?{t:w,s:'كم بطاقة تقصد؟',cols:5,btns:[...[1,2,3,4,5,6,7,8,9].map(n=>['n'+n,''+n,'']),['no','رجوع','x']],grid:cGrid(1)}:{t:'أعط فريقك تلميح',s:err||'كلمة وحدة، مو من كلمات اللوحة. بطاقاتكم بلون فريقكم، و☠ تخسّركم.',vib:1,input:{ph:'كلمة وحدة',go:'التالي',max:20},grid:cGrid(1)}:G.knew.has(p.id)?{t:'دور الفريق الثاني',s:'جهّز تلميحك الجاي.',grid:cGrid(1)}:{t:p.s===s?'انتظروا تلميح '+sp.name:'دور الفريق الثاني',grid:cGrid()},
   on:(p,a,x)=>{if(p!==sp)return;if(a==='no')w='';else if(a==='text'){x=x.trim().slice(0,20);const n=norm(x),hit=G.w.find((z,i)=>!G.open.has(i)&&(norm(z)===n||norm(z).length>2&&n.includes(norm(z))||n.length>2&&norm(z).includes(n)));
