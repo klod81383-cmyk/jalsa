@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جلّسة على الجوال</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--c:#fff4e3;--ink:#210a0c;--cream:#fff4e3;--bg:#a81c26;--bg2:#7d1019;--hi:#ffcb45}
+[data-g=quiz]{--bg:#0b4fd6;--bg2:#07328c;--hi:#ffe14a}[data-g=act]{--bg:#b3123f;--bg2:#7a0a2a;--hi:#ffd9a0}
+[data-g=ban]{--bg:#8a5b00;--bg2:#4d3300;--hi:#ffe14a}[data-g=cnt]{--bg:#0a7d74;--bg2:#054a45;--hi:#c9ff5e}
+[data-g=court]{--bg:#5e1d14;--bg2:#2a1210;--hi:#ff9a80}[data-g=board]{--bg:#c2410c;--bg2:#7c2606;--hi:#ffe14a}
+[data-g=mil]{--bg:#14206b;--bg2:#0a1140;--hi:#ffd24a}[data-g=bag]{--bg:#17603a;--bg2:#0b3a22;--hi:#ffe14a}
+[data-g=maf]{--bg:#1b1b22;--bg2:#3a0d12;--hi:#ff5a4d}[data-g=out]{--bg:#0b6fa8;--bg2:#064467;--hi:#ffe14a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#210a0c;color:#fff4e3;font:18px/1.5 "Readex Pro",Tahoma,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}
+#top{flex:none;background:var(--c);color:#210a0c;padding:8px 18px;font-weight:600;display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center}
+#top i{font-style:normal;background:#210a0c;color:#fff4e3;border-radius:8px;padding:1px 9px;font-size:14px;margin-inline-start:8px}#top i[hidden]{display:none}
+#tv{flex:none;background:var(--bg);padding:14px 16px;text-align:center;display:grid;gap:9px;font-size:16px}#tv[hidden]{display:none}
+#tv h1,#tv h2,#tv .big,#tv .clock,#tv .num{font-family:Lalezar,Tahoma,sans-serif;font-weight:400;line-height:1.2;margin:0}
+#tv h1{font-size:34px}#tv h2{font-size:26px}#tv .big{font-size:28px;color:#fff4e3}#tv .clock{font-size:46px;line-height:1;color:var(--hi)}
+#tv .clock.low{background:#d3131f;color:#fff;border-radius:12px;justify-self:center;padding:0 16px}
+#tv .pic{height:84px;width:auto;margin:auto}#tv .tease{color:var(--hi);font-weight:600}
+.sides,.words,.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.side,.chip{background:var(--c,#fff4e3);color:#210a0c;border-radius:9px;padding:1px 10px;font-weight:600;display:inline-flex;gap:7px;align-items:center;font-size:15px}.chip.off{opacity:.5}
+.words span,.opts div{background:var(--bg2);border-radius:9px;padding:4px 10px}.words .n{text-decoration:line-through;opacity:.65}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.opts .yes{background:#5fe0cf;color:#210a0c}.opts .no{opacity:.25}.opts .sel{background:#ffcb45;color:#210a0c}
+.bars{display:grid;gap:6px}.bars div{background:var(--c);color:#210a0c;border-radius:9px;padding:3px 12px;display:flex;justify-content:space-between;font-weight:600;min-width:max-content}.bars span{min-width:0}.bars button{display:none}
+.tbl{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-size:14px}.tbl b{font-size:13px;align-self:end}.tbl button,.bags button{all:unset;background:#fff4e3;color:#210a0c;border-radius:8px;padding:5px 0;text-align:center;font-weight:600}.tbl .x,.bags .x{opacity:.25}
+.bags{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:15px}.bags .own{background:#ffcb45}.vals{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:14px}.vals span{background:var(--bg2);border-radius:7px;padding:0 8px}.vals .x{opacity:.3;text-decoration:line-through}
+.lad{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:13px}.lad span{background:var(--bg2);border-radius:7px;padding:1px 8px}.lad .at{background:var(--hi);color:#210a0c}.lad .got{background:#5fe0cf;color:#210a0c}.two{display:grid;gap:9px}
+main{flex:1 0 auto;padding:18px 18px 28px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+main h1,main .big{font:400 36px/1.15 Lalezar,Tahoma,sans-serif;margin:0}main .big{font-size:48px;color:var(--c)}
+p{margin:0}
+main button,input{font:600 19px/1.3 "Readex Pro",Tahoma,sans-serif;border:0;border-radius:14px;width:100%;min-height:56px;padding:10px 14px}
+main button{background:#fff4e3;color:#210a0c;cursor:pointer}
+main button:active{transform:translateY(3px)}
+main button.x{background:#5a1a20;color:#fff4e3}main button.ok{background:#5fe0cf}main button.hot{background:#ff5a45}main button.sel{background:#ffcb45}
+main button.lead{background:none;color:#fff4e3;border:2px solid #fff4e3}
+main button.tall{min-height:110px;font-size:28px}
+.g{display:grid;gap:10px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+input{background:#fff;color:#210a0c;text-align:center;user-select:text;-webkit-user-select:text}
+main #buzz{border-radius:50%;width:min(76vw,44vh);height:min(76vw,44vh);margin:14px auto;background:#ff3b30;color:#fff;font:400 56px/1 Lalezar,Tahoma,sans-serif;box-shadow:0 16px 0 #8e130c,0 0 0 14px #4a1216}
+.mir main #buzz{width:min(56vw,32vh);height:min(56vw,32vh);font-size:44px}
+main #buzz:active{transform:translateY(12px);box-shadow:0 4px 0 #8e130c,0 0 0 14px #4a1216}
+.ban{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ban span{background:#ff5a45;color:#210a0c;border-radius:10px;padding:5px 14px;font-weight:600}
+form{display:grid;gap:12px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#off{position:fixed;inset:0;background:#210a0cf0;display:grid;place-content:center;text-align:center;padding:24px}
+#off[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.new .pop{animation:pop .4s cubic-bezier(.2,1.7,.4,1)}.bob{animation:bob 1.6s ease-in-out infinite alternate}@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes bob{to{transform:translateY(-10px)}}}
+</style></head><body>
+<div id="top"><span><span id="me">جلّسة</span><i id="ld" hidden>الليدر</i></span><span id="pt" dir="ltr"></span></div>
+<section id="tv" hidden></section>
+<main id="m"><p>نوصّلك بالجلسة…</p></main>
+<div id="off" hidden><h1 id="ot">انقطع الاتصال</h1><p id="op">تأكد إنك على نفس الواي فاي. بنرجّعك لحالنا.</p><button id="here" hidden style="margin-top:16px;min-height:56px;font:inherit;border:0;border-radius:14px;background:#fff4e3;color:#210a0c">العب من هنا</button></div>
+<script src="/sfx.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search).get('p')||'';
+const get=k=>{try{return localStorage.getItem(k+q)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k+q,v)}catch{}};
+let id=get('jid');
+if(!id){id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');set('jid',id)}
+const send=(o,n=0)=>fetch('/up?id='+id,{method:'POST',body:JSON.stringify(o),signal:AbortSignal.timeout?.(3000)}).catch(()=>{if(n<2)setTimeout(()=>send(o,n+1),300)});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let lastC='',lastTv=null,V={},fx=0,endAt=0,run=false,full=1,low=0;
+addEventListener('pointerdown',()=>SFX.unlock());
+function clk(){const c=$('clk');if(!c)return;const l=run?Math.max(0,endAt-Date.now()):endAt,s=Math.ceil(l/1000);c.textContent=s;c.classList.toggle('low',s<=5);if(V.loop){SFX.rate(l/full);if(run&&s<=5&&s>0&&s!==low){low=s;SFX.play('tick')}}}
+setInterval(clk,200);
+function show(raw){
+ const o=V;V=JSON.parse(raw);
+ document.documentElement.style.setProperty('--c',V.c||'#fff4e3');document.body.dataset.g=V.g||'';
+ $('me').textContent=V.me||'جلّسة';$('pt').textContent=V.pt??'';$('ld').hidden=!V.L;
+ // صورة الشاشة في وضع بدون تلفزيون. النص مُنظّف من صفحة الشاشة قبل الإرسال
+ const tv=V.tv||'';$('tv').hidden=!tv;document.body.className=tv?'mir':'';$('tv').className=o.k!==V.k?'new':'';if(tv!==lastTv){$('tv').innerHTML=tv;lastTv=tv}
+ run=!!V.go;endAt=run?Date.now()+(V.left||0):(V.left||0);if(o.k!==V.k){full=V.left||1;low=0;scrollTo(0,0)}clk();
+ SFX.loop(V.go?V.loop||null:null);if(V.fx&&V.fx[0]!==fx){if(fx||V.fx[0])SFX.play(V.fx[1]);fx=V.fx[0]}
+ const c=JSON.stringify([V.k,V.t,V.s,V.big,V.ban,V.input,V.buzz,V.btns,V.cols]);if(c===lastC)return;lastC=c;
+ const m=$('m'),keep=$('in')?.value,foc=document.activeElement===$('in');m.textContent='';
+ if(V.t)m.append(el('h1','',V.t));if(V.s)m.append(el('p','',V.s));if(V.big)m.append(el('p','big',V.big));
+ if(V.ban){const b=el('div','ban');V.ban.forEach(x=>b.append(el('span','',x)));m.append(b)}
+ if(V.input){const f=el('form'),i=el('input');i.id='in';i.maxLength=V.input.max||14;i.placeholder=V.input.ph;i.setAttribute('aria-label',V.input.ph);i.autocomplete='off';
+  i.value=(o.k===V.k&&keep)||(V.join&&get('name'))||'';
+  f.append(i,el('button','ok',V.input.go));f.onsubmit=e=>{e.preventDefault();const x=i.value.trim();if(!x)return;if(V.join){set('name',x);send({join:x})}else send({k:V.k,a:'text',x})};m.append(f);if(foc)i.focus()}
+ if(V.buzz){const b=el('button','','اضغط!');b.id='buzz';b.onpointerdown=()=>{send({k:V.k,a:'buzz'});navigator.vibrate?.(60)};b.onclick=e=>{if(!e.detail)send({k:V.k,a:'buzz'})};m.append(b)}
+ const g=el('div','g g'+(V.cols||1));m.append(g);
+ (V.btns||[]).forEach(([a,l,c])=>{const b=el('button',c||'',l);b.onclick=()=>{send({k:V.k,a});navigator.vibrate?.(25)};(a[0]==='L'?m:g).append(b)});
+ if(V.vib&&o.k!==V.k){navigator.vibrate?.([120,60,120]);SFX.play('whoosh')}
+}
+let es,heard=0,dead=false,lost;
+function link(){es?.close();heard=Date.now();es=new EventSource('/ev?id='+id+'&v=3');
+ const up=()=>{heard=Date.now();clearTimeout(lost);lost=null;$('off').hidden=true};
+ es.onopen=up;es.addEventListener('hb',up);
+ // انقطاع قصير ما يستاهل نغطي الشاشة
+ es.onerror=()=>{if(!dead&&!lost)lost=setTimeout(()=>{$('off').hidden=false;SFX.loop(null)},2500)};
+ es.onmessage=e=>{if(e.data==='!bye'){dead=true;es.close();clearTimeout(lost);SFX.loop(null);$('ot').textContent='فتحت اللعبة في صفحة ثانية';$('op').textContent='كمّل من هناك، أو ارجع العب من هنا.';$('here').hidden=false;$('off').hidden=false;return}up();show(e.data)}}
+$('here').onclick=()=>location.reload();
+link();
+setInterval(()=>{if(!dead&&Date.now()-heard>12000)link()},2000);
+// بعد قفل الجوال وفتحه نجدد الاتصال على طول
+document.addEventListener('visibilitychange',()=>{if(!dead&&!document.hidden&&Date.now()-heard>5000)link()});
+}
+</script></body></html>

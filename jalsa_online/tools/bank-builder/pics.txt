@@ -1,0 +1,174 @@
+# وش هالمعلم؟
+1|برج إيفل|Eiffel Tower
+1|برج خليفة|Burj Khalifa
+1|الأهرامات|Giza pyramid complex
+1|تمثال الحرية|Statue of Liberty
+1|برج بيزا المائل|Leaning Tower of Pisa
+1|سور الصين العظيم|Great Wall of China
+1|تاج محل|Taj Mahal
+1|ساعة بيغ بن|Big Ben
+1|برج المملكة|Kingdom Centre
+1|الكولوسيوم|Colosseum
+2|بوابة الهند في مومباي|Gateway of India
+2|البتراء|Al-Khazneh
+2|دار أوبرا سيدني|Sydney Opera House
+2|البيت الأبيض|White House
+2|ماتشو بيتشو|Machu Picchu
+1|قبة الصخرة|Dome of the Rock
+2|قوس النصر|Arc de Triomphe
+2|جسر البوابة الذهبية|Golden Gate Bridge
+2|آيا صوفيا|Hagia Sophia
+2|ستونهنج|Stonehenge
+2|قصر الحمراء|Alhambra
+2|جبل فوجي|Mount Fuji
+2|جسر البرج في لندن|Tower Bridge
+3|ساغرادا فاميليا|Sagrada Família
+3|أنغكور وات|Angkor Wat
+3|البارثينون|Parthenon
+3|جبل راشمور|Mount Rushmore
+3|تماثيل جزيرة القيامة|Moai
+3|بوابة براندنبورغ|Brandenburg Gate
+3|كاتدرائية القديس باسيل|Saint Basil's Cathedral
+3|تشيتشن إيتزا|Chichen Itza
+3|قلعة نويشفانشتاين|Neuschwanstein Castle
+3|معبد أبو سمبل|Abu Simbel
+3|برج طوكيو|Tokyo Tower
+3|سبيس نيدل|Space Needle
+# وش هالحيوان؟
+1|أسد|Lion
+1|فيل|African bush elephant
+1|زرافة|Giraffe
+1|باندا|Giant panda
+1|جمل|Dromedary
+1|بطريق|Emperor penguin
+1|كنغر|Red kangaroo
+1|حمار وحشي|Zebra
+1|دلفين|Bottlenose dolphin
+1|نمر|Tiger
+1|كوالا|Koala
+2|راكون|Raccoon
+2|فرس النهر|Hippopotamus
+2|وحيد القرن|White rhinoceros
+2|كسلان|Three-toed sloth
+2|قنفذ|Hedgehog
+2|فقمة|Harbor seal
+2|لاما|Llama
+2|ليمور|Ring-tailed lemur
+2|فلامنجو|Flamingo
+2|ضبع|Spotted hyena
+2|طاووس|Indian peafowl
+2|مها عربي|Arabian oryx
+2|قندس|Beaver
+3|خلد الماء|Platypus
+3|آكل النمل|Giant anteater
+3|تابير|Tapir
+3|أكسولوتل|Axolotl
+3|بانغولين|Pangolin
+3|أوكابي|Okapi
+3|فنك|Fennec fox
+3|ومبات|Common wombat
+3|شيطان تسمانيا|Tasmanian devil
+3|كابيبارا|Capybara
+3|نرول|Narwhal
+3|كاسواري|Southern cassowary
+3|أرماديلو|Armadillo
+3|وبر|Rock hyrax
+# وش هالأكلة؟
+1|بيتزا|Pizza
+1|سوشي|Sushi
+1|برجر|Cheeseburger
+1|كبسة|Kabsa
+1|شاورما|Shawarma
+1|فلافل|Falafel
+1|آيسكريم|Ice cream
+1|كرواسون|Croissant
+1|دونات|Doughnut
+1|وافل|Waffle
+2|باييلا|Paella
+2|رامن|Ramen
+2|منسف|Mansaf
+2|كنافة|Knafeh
+2|حمص|Hummus
+2|تبولة|Tabbouleh
+2|لازانيا|Lasagna
+2|كشري|Koshary
+2|تاكو|Taco
+2|بقلاوة|Baklava
+2|تيراميسو|Tiramisu
+3|كيمتشي|Kimchi
+3|بيبمباب|Bibimbap
+3|بورش|Borscht
+3|موتشي|Mochi
+3|فو|Pho
+3|سيفيتشي|Ceviche
+3|راتاتوي|Ratatouille
+3|غازباتشو|Gazpacho
+3|إمبانادا|Empanada
+3|راكليت|Raclette
+# وش هالفاكهة أو الخضرة؟
+1|مانجو|Mango
+1|أناناس|Pineapple
+1|رمان|Pomegranate
+1|بطيخ|Watermelon
+1|كيوي|Kiwifruit
+1|باذنجان|Eggplant
+1|فراولة|Strawberry
+2|فاكهة التنين|Pitaya
+2|بابايا|Papaya
+2|ليتشي|Lychee
+2|أفوكادو|Avocado
+2|كاكا|Persimmon
+2|بروكلي|Broccoli
+2|قرنبيط|Cauliflower
+3|دوريان|Durian
+3|رامبوتان|Rambutan
+3|مانغوستين|Mangosteen
+3|كارامبولا (فاكهة النجمة)|Carambola
+3|جاك فروت|Jackfruit
+3|خرشوف|Artichoke
+3|كولرابي|Kohlrabi
+# مين هالمشهور؟
+1|كريستيانو رونالدو|Cristiano Ronaldo
+1|ليونيل ميسي|Lionel Messi
+1|نيمار|Neymar
+1|محمد صلاح|Mohamed Salah
+1|إيلون ماسك|Elon Musk
+1|بيل غيتس|Bill Gates
+2|كيليان مبابي|Kylian Mbappé
+2|كريم بنزيما|Karim Benzema
+2|زين الدين زيدان|Zinedine Zidane
+2|مايكل جوردن|Michael Jordan
+2|يوسين بولت|Usain Bolt
+2|ألبرت أينشتاين|Albert Einstein
+2|ليبرون جيمس|LeBron James
+2|محمد علي كلاي|Muhammad Ali
+3|نيكولا تسلا|Nikola Tesla
+3|نيل أرمسترونغ|Neil Armstrong
+3|توماس إديسون|Thomas Edison
+3|تشارلي تشابلن|Charlie Chaplin
+3|سلفادور دالي|Salvador Dalí
+3|يوهان كرويف|Johan Cruyff
+3|تيم برنرز لي|Tim Berners-Lee
+# وش هالشي؟
+1|بوصلة|Compass
+1|ميكروسكوب|Microscope
+1|دلة|Dallah (coffee pot)
+1|عود|Oud
+1|مظلة|Umbrella
+1|شطرنج|Chess
+1|منطاد|Hot air balloon
+2|ساعة رملية|Hourglass
+2|ساكسفون|Saxophone
+2|معداد|Abacus
+2|آلة كاتبة|Typewriter
+2|منارة|Lighthouse
+2|طاحونة هواء|Windmill
+2|كمان|Violin
+2|فونوغراف|Phonograph
+3|مترونوم|Metronome
+3|إسطرلاب|Astrolabe
+3|سدس بحري|Sextant
+3|ستيثوسكوب|Stethoscope
+3|بارومتر|Barometer
+3|بوميرانغ|Boomerang
+3|مشكال|Kaleidoscope

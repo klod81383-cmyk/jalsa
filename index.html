@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لعبة فزعة</title>
+<meta name="claude:search" content="لعبة جمعات عربية لفريقين على شاشة واحدة. يختار كل فريق تحدياً من لوحة نقاط: معلومات، تمثيل بدون كلام، كلمات ممنوعة، عدّ سريع، ومن أنا. فيها مؤقت ونقاط ودبل وتراجع. شكلها أحمر بنقوش السدو مع شخصيتي الدلة والفنجال. Arabic party game, trivia board, charades, taboo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--red:#a81c26;--deep:#7d1019;--ink:#210a0c;--cream:#fff4e3;--a:#5fe0cf;--b:#ffcb45}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--cream);font:17px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+#app{min-height:100%;display:flex;flex-direction:column}
+.sadu{height:34px;flex:none;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='34'%3E%3Cpath d='M0 3h68M0 31h68' stroke='%23fff4e3' stroke-width='2'/%3E%3Cpath d='M34 6 48 17 34 28 20 17z' fill='%23fff4e3'/%3E%3Cpath d='M34 11 41 17 34 23 27 17z' fill='%23a81c26'/%3E%3Cpath d='M0 7 12 17 0 27zM68 7 56 17 68 27z' fill='%23e2572b'/%3E%3C/svg%3E") center/68px 34px repeat-x}
+main{flex:1;width:100%;max-width:1100px;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+h1,h2,.big,.v,.pts,.clock{font-family:Lalezar,"Readex Pro",Tahoma,sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(64px,13vw,120px);line-height:.95}
+h2{font-size:clamp(32px,5.5vw,52px)}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 20px;border:0;border-radius:12px;background:var(--deep);cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.12)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.go{background:var(--cream);color:var(--ink);font-size:20px;min-height:60px;box-shadow:0 5px 0 var(--ink)}
+.t0{background:var(--a)!important;color:var(--ink)!important}
+.t1{background:var(--b)!important;color:var(--ink)!important}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row>button{flex:1 1 190px}
+.home{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.home svg{width:100%;height:auto;max-height:58vh}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600}
+input{width:100%;height:52px;border:0;border-radius:12px;padding:0 16px;font-weight:600}
+input::placeholder{color:#210a0c99}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score div{border-radius:14px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:.6}
+.score .on{opacity:1;box-shadow:0 0 0 4px var(--cream)}
+.score b{overflow:hidden;text-overflow:ellipsis}
+.pts{font-size:34px}
+.board{display:grid;gap:10px}
+.cat{display:grid;grid-template-columns:200px repeat(4,1fr);gap:10px;align-items:stretch}
+.cat>div{background:var(--ink);border-radius:12px;padding:8px 14px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.cat strong{font:400 24px/1.2 Lalezar,Tahoma,sans-serif}
+.cat span{font-size:13px}
+.v{font-size:32px;min-height:68px;background:var(--cream);color:var(--red);padding:4px}
+.v:disabled{cursor:default;filter:none;transform:none;font:600 14px/1.3 "Readex Pro",Tahoma,sans-serif;overflow:hidden}
+.v.none{background:var(--deep);color:var(--cream)}
+.card{background:var(--cream);color:var(--ink);border-radius:22px;padding:clamp(20px,4vw,44px);display:grid;gap:18px;text-align:center;box-shadow:0 8px 0 var(--ink)}
+.card button{color:var(--cream)}
+.card button.go{background:var(--red);color:var(--cream)}
+.big{font-size:clamp(32px,6vw,60px)}
+.clock{font-size:64px;color:var(--red);font-variant-numeric:tabular-nums;line-height:1}
+.clock.low{color:#fff;background:var(--red);border-radius:14px;justify-self:center;padding:4px 28px}
+.ban{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ban span{background:var(--ink);color:var(--cream);border-radius:10px;padding:6px 16px;font-weight:600;text-decoration:line-through;text-decoration-color:#ff7a6b;text-decoration-thickness:3px}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+li{background:#f3dfc3;border-radius:12px;padding:10px 16px;font-weight:600}
+.note{font-size:15px}
+.end{text-align:center;justify-items:center;display:grid;gap:18px}
+.end svg{width:min(300px,60vw);height:auto}
+@media(max-width:700px){
+ .home{grid-template-columns:1fr;gap:8px;text-align:center}.home label{text-align:start}.home svg{max-height:34vh}
+ .cat{grid-template-columns:repeat(4,1fr);gap:6px}.cat>div{grid-column:1/-1;padding:4px 12px;flex-direction:row;justify-content:space-between;align-items:center}
+ .cat strong{font-size:20px}.v{min-height:50px;font-size:26px}main{padding-top:14px;gap:14px}
+}
+@media(prefers-reduced-motion:no-preference){.bob{animation:bob 2.4s ease-in-out infinite alternate}.bob.two{animation-delay:-1.2s}@keyframes bob{to{transform:translateY(-9px)}}}
+</style>
+</head>
+<body>
+<div id="app"><div class="sadu"></div><main id="m" aria-live="off"></main><div class="sadu"></div></div>
+<script>
+{
+/* ===== المحتوى: كل فئة فيها 8 تحديات، اثنان لكل مستوى (100 ثم 200 ثم 300 ثم 400) ===== */
+const cats=[
+ {k:'qa',name:'معلومات',sub:'سؤال وجواب',time:45,how:'جاوبوا قبل ما يخلص الوقت. إذا غلطتوا، الفريق الثاني له محاولة خطف.',items:[
+  {q:'وش أكبر كوكب في المجموعة الشمسية؟',a:'المشتري'},{q:'وش النهر اللي يمر بالقاهرة والخرطوم؟',a:'النيل'},
+  {q:'كم منطقة إدارية في السعودية؟',a:'13 منطقة'},{q:'وش أصغر دولة في العالم مساحةً؟',a:'الفاتيكان'},
+  {q:'كم قلب عند الأخطبوط؟',a:'3 قلوب'},{q:'في أي سنة ميلادية توحّدت المملكة باسم المملكة العربية السعودية؟',a:'1932'},
+  {q:'كم عظمة في جسم الإنسان البالغ؟',a:'206 عظام'},{q:'وش عاصمة أستراليا؟',a:'كانبرا'}]},
+ {k:'act',name:'ولا كلمة',sub:'تمثيل بدون كلام',time:60,how:'لاعب واحد يشوف المشهد ويمثّله لفريقه بدون ولا صوت.',items:[
+  {q:'واحد يشوي ودخان الفحم في عيونه'},{q:'واحد يدوّر جواله وهو في يده'},
+  {q:'واحد يركّب خيمة والهواء قوي'},{q:'حارس مرمى دخل عليه هدف سهل'},
+  {q:'سيارة غرّزت في الرمل'},{q:'جد يتعلم يصوّر سيلفي'},
+  {q:'عريس ضيّع بشته قبل الزفة'},{q:'قطو يشوف الثلج لأول مرة'}]},
+ {k:'ban',name:'ممنوع تقول',sub:'اشرح بدون الكلمات',time:60,how:'لاعب واحد يشرح الكلمة لفريقه بدون ما يقولها ولا يقول الممنوعات. لاعب من الخصم يراقب معه.',items:[
+  {q:'قهوة',b:['دلة','فنجال','تمر','هيل']},{q:'مطر',b:['غيم','ماء','شتاء','مظلة']},
+  {q:'كبسة',b:['رز','لحم','دجاج','غداء']},{q:'مطار',b:['طيارة','سفر','شنطة','رحلة']},
+  {q:'واي فاي',b:['نت','راوتر','باسوورد','جوال']},{q:'عيدية',b:['فلوس','عيد','أطفال','رمضان']},
+  {q:'أمس',b:['اليوم','بكرة','يوم','قبل']},{q:'الحظ',b:['نصيب','فوز','صدفة','محظوظ']}]},
+ {k:'cnt',name:'عدّ لي',sub:'أسرع لسان',time:30,how:'الفريق كله يعدّ بصوت عالي، والخصم يضغط الزر مع كل إجابة صحيحة.',items:[
+  {q:'أشياء تلقاها في كشتة بر',n:7},{q:'فواكه لونها مو أحمر',n:7},
+  {q:'أشياء تطير بس مو طيور',n:6},{q:'مدن سعودية آخرها تاء مربوطة',n:5},
+  {q:'حيوانات اسمها ثلاث حروف',n:6},{q:'دول ما في اسمها حرف الألف',n:5},
+  {q:'كلمات تبدأ وتنتهي بنفس الحرف',n:5},{q:'أشياء تنكسر بس ما تنلمس',n:4}]},
+ {k:'who',name:'من أنا؟',sub:'التلميح بثمنه',time:60,how:'كل تلميح زيادة ينقّص ربع النقاط. إذا غلطتوا، الفريق الثاني له محاولة خطف.',items:[
+  {h:['رموشي طويلة وتحمي عيوني','أصبر على العطش أيام','عندي سنام','يسمّوني سفينة الصحراء'],a:'الجمل'},
+  {h:['لي منقار وما أطير','أحب الجمر','ما يكمل المجلس بدوني','أصب القهوة'],a:'الدلة'},
+  {h:['أمشي معك ولا أتكلم','أطول وأقصر في نفس اليوم','ما تقدر تمسكني','أختفي في الظلام'],a:'الظل'},
+  {h:['أطفو فوق الشي اللي انخلقت منه','تقدر تكسرني وتشربني','الشمس عدوّتي','تلقاني في الفريزر'],a:'الثلج'},
+  {h:['عيبي هو سبب شهرتي','بدأ بنائي في القرن الثاني عشر','أنا في إيطاليا','الناس تتصور كأنها تسندني'],a:'برج بيزا المائل'},
+  {h:['طلعت من بيتي شاب ورجعت بعد سنين طويلة','ولدت في طنجة','وصلت الهند والصين','أشهر رحّالة عربي'],a:'ابن بطوطة'},
+  {h:['كثافتي أقل من كثافة الماء','يومي أقصر من 11 ساعة','عندي أكثر من 100 قمر','مشهور بحلقاتي'],a:'كوكب زحل'},
+  {h:['لوني وطعمي حسب الزهور','ما أخرب بسهولة لو انحفظت زين','يصنعني عمّال بدون راتب','السدر من أشهر أنواعي'],a:'العسل'}]}
+];
+
+/* ===== الرسومات ===== */
+const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-17" cy="0" rx="8" ry="11" fill="#fff"/><ellipse cx="17" cy="0" rx="8" ry="11" fill="#fff"/><circle cx="-15" cy="2" r="5" fill="#210a0c"/><circle cx="19" cy="2" r="5" fill="#210a0c"/><path d="M-13 18q15 18 28 0z" fill="#210a0c"/></g>`;
+const dallah=`<g class="bob"><path d="M205 128c52-6 58 92-4 96" fill="none" stroke="#1d8d83" stroke-width="16" stroke-linecap="round"/>
+<path d="M96 134C66 120 52 92 22 84c8 34 22 80 72 96z" fill="#3cc3b3"/>
+<path d="M98 112h104c-8 34 26 62 26 106 0 34-24 50-78 50s-78-16-78-50c0-44 34-72 26-106z" fill="#5fe0cf"/>
+<path d="M176 112h26c-8 34 26 62 26 106 0 34-24 50-78 50 60-14 52-90 26-156z" fill="#3cc3b3"/>
+<path d="M92 112q58-62 116 0z" fill="#3cc3b3"/><path d="M150 82V54" stroke="#1d8d83" stroke-width="9"/><circle cx="150" cy="48" r="12" fill="#fff4e3"/>
+<path d="M78 236h144" stroke="#fff4e3" stroke-width="7" stroke-dasharray="14 9"/>${face(146,172,1.15)}</g>`;
+const finjan=`<g class="bob two"><path d="M352 118q-14-18 0-34t0-34M392 118q-14-18 0-34t0-34" fill="none" stroke="#fff4e3" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<path d="M296 146h152c0 74-26 122-76 122s-76-48-76-122z" fill="#ffcb45"/><path d="M414 146h34c0 74-26 122-76 122 34-22 44-74 42-122z" fill="#eda41f"/>
+<ellipse cx="372" cy="146" rx="76" ry="17" fill="#fff4e3"/><ellipse cx="372" cy="148" rx="62" ry="11" fill="#6b3a17"/>
+<path d="M320 238h104" stroke="#a81c26" stroke-width="7" stroke-dasharray="14 9"/>${face(370,192,1.05)}</g>`;
+const scene=`<svg viewBox="0 0 480 300" role="img" aria-label="دلة وفنجال مبتسمين"><ellipse cx="240" cy="278" rx="226" ry="20" fill="#7d1019"/>${dallah}${finjan}</svg>`;
+const hero=i=>`<svg viewBox="${i?'270 30 200 260':'10 20 250 270'}" aria-hidden="true">${i?finjan:dallah}</svg>`;
+
+/* ===== الحالة ===== */
+const KEY='fazaa1',m=document.getElementById('m');
+const fresh=()=>({view:'home',t:['فريق الدلة','فريق الفنجال'],s:[0,0],turn:0,first:0,round:0,seen:[],grid:[],done:{},x2:[0,0],card:null,prev:null});
+let S=fresh(),tick=null,left=0,ac=null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const stop=()=>{clearInterval(tick);tick=null};
+const beep=(f,d)=>{try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+const mark=()=>{S.prev=null;S.prev=JSON.stringify(S)};
+const item=()=>cats[S.card.c].items[S.grid[S.card.c][S.card.l]];
+const worth=()=>{const base=(S.card.l+1)*100;return cats[S.card.c].k==='who'?base*(5-Math.max(1,S.card.h))/4:base};
+
+function deal(){
+ S.grid=cats.map((c,ci)=>[0,1,2,3].map(l=>{
+  const two=[l*2,l*2+1],free=two.filter(i=>!S.seen.includes(ci+'-'+i)),from=free.length?free:two;
+  return from[Math.floor(Math.random()*from.length)]}));
+ S.s=[0,0];S.done={};S.x2=[0,0];S.card=null;S.prev=null;S.turn=S.first;S.first=1-S.first;S.round++;S.view='board';
+}
+function clock(){
+ const e=document.getElementById('clock');if(e){e.textContent=left;e.classList.toggle('low',left<=5)}
+}
+function start(){
+ S.card.ph='play';if(cats[S.card.c].k==='who')S.card.h=1;
+ left=cats[S.card.c].time;stop();draw();beep(520,.12);
+ const end=Date.now()+left*1000;
+ tick=setInterval(()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;left=n;clock();if(n&&n<=5)beep(700,.07);if(!n){beep(220,.7);finish()}},200);
+}
+function finish(){stop();S.card.ph='judge';draw()}
+function award(w){
+ mark();const {c,l,x2}=S.card,v=worth(),me=S.turn;
+ if(w===me)S.s[me]+=v*(x2?2:1);else{if(w>=0)S.s[w]+=v;if(x2)S.s[me]-=(l+1)*100}
+ S.done[c+'-'+l]=w;S.seen.push(c+'-'+S.grid[c][l]);S.card=null;S.turn=1-me;
+ S.view=Object.keys(S.done).length===20?'end':'board';draw();
+}
+
+/* ===== الشاشات ===== */
+const score=()=>`<div class="score">${S.t.map((t,i)=>`<div class="t${i} ${i===S.turn?'on':''}"><b>${esc(t)}</b><span class="pts" dir="ltr">${S.s[i]}</span></div>`).join('')}</div>`;
+const views={
+ home:()=>`<div class="home">${scene}<form id="f"><h1>فزعة</h1><p>فريقين، 20 تحدي، وشاشة وحدة. معلومات وتمثيل وكلمات ممنوعة، والأكثر نقاط يفوز.</p>
+  ${S.t.map((t,i)=>`<label for="t${i}">الفريق ${i?'الثاني':'الأول'}<input class="t${i}" id="t${i}" maxlength="18" value="${esc(t)}" autocomplete="off"></label>`).join('')}
+  <button class="go">ابدأ اللعب</button></form></div>`,
+ board:()=>`${score()}<h2>الدور على ${esc(S.t[S.turn])}</h2><div class="board">${cats.map((c,ci)=>`<div class="cat"><div><strong>${c.name}</strong><span>${c.sub}</span></div>${[0,1,2,3].map(l=>{
+   const d=S.done[ci+'-'+l];return d===undefined?`<button class="v" data-a="open" data-c="${ci}" data-l="${l}" aria-label="${c.name} ${(l+1)*100}">${(l+1)*100}</button>`:`<button class="v ${d<0?'none':'t'+d}" disabled>${d<0?'محد':esc(S.t[d])}</button>`}).join('')}</div>`).join('')}</div>
+  <div class="row">${S.prev?'<button data-a="undo">تراجع عن آخر نتيجة</button>':''}<button data-a="end">إنهاء الجولة</button></div>`,
+ card(){
+  const c=cats[S.card.c],it=item(),p=S.card.ph,secret=c.k==='act'||c.k==='ban',v=worth(),me=S.turn;
+  let b='';
+  if(p==='ready')b=`<h2>${c.name}، ${v} نقطة</h2><p>${c.how}</p>
+   ${S.x2[me]?'':`<button data-a="x2">${S.card.x2?'إلغاء الفزعة':'شغّلوا الفزعة: دبل النقاط، والخسارة تخصم '+(S.card.l+1)*100}</button>`}
+   ${S.card.x2?`<p><b>الفزعة شغّالة: ${v*2} نقطة أو ناقص ${v}</b></p>`:''}
+   <button class="go" data-a="${secret?'peek':'start'}">${secret?'الشاشة عند اللاعب، ورّني':'ابدأ الوقت'}</button><button data-a="back">رجوع للوحة</button>`;
+  if(p==='peek')b=`<p>للاعب${c.k==='ban'?' والمراقب':''} فقط</p><p class="big">${it.q}</p>${it.b?`<div class="ban">${it.b.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<button class="go" data-a="start">فهمت، ابدأ الوقت</button>`;
+  if(p==='play'){
+   b=`<div class="clock" id="clock" role="timer">${left}</div>`;
+   if(c.k==='qa')b+=`<p class="big">${it.q}</p>`;
+   if(c.k==='act')b+='<p class="big">مثّل!</p><p>المشهد مخفي، ارجعوا الشاشة للكل.</p>';
+   if(c.k==='ban')b+=`<p class="big">${it.q}</p><div class="ban">${it.b.map(x=>`<span>${x}</span>`).join('')}</div>`;
+   if(c.k==='cnt')b+=`<p class="big">${it.n} ${it.q}</p><button class="go" data-a="plus">إجابة صحيحة: ${S.card.n} من ${it.n}</button>`;
+   if(c.k==='who')b+=`<ol>${it.h.slice(0,S.card.h).map(x=>`<li>${x}</li>`).join('')}</ol><p><b>النقاط الحين: ${v}</b></p>${S.card.h<4?'<button data-a="hint">تلميح زيادة</button>':''}`;
+   b+=`<button ${c.k==='cnt'?'':'class="go"'} data-a="finish">${c.k==='qa'||c.k==='who'?'وقّف الوقت وورّنا الجواب':'وقّف الوقت'}</button>`;
+  }
+  if(p==='judge'){
+   const steal=c.k==='qa'||c.k==='who';
+   b=(steal&&!S.card.show)?`<h2>وش جوابكم النهائي؟</h2><p>${c.k==='qa'?it.q:it.h.slice(0,S.card.h).join('، ')}</p><p>قولوا الجواب بصوت عالي. وإذا تأخرتوا، ${esc(S.t[1-me])} يعطي جوابه قبل الكشف.</p><button class="go" data-a="show">اكشف الجواب</button>`
+   :`<p>${steal?'الجواب':'التحدي'}</p><p class="big">${it.a||(it.n?it.n+' '+it.q:it.q)}</p>${it.n?`<p>المحسوب: ${S.card.n} من ${it.n}</p>`:''}
+    <p><b>مين ياخذ النقاط؟</b></p><div class="row"><button class="t${me}" data-a="win" data-w="${me}">${esc(S.t[me])} جابوها</button>${steal?`<button class="t${1-me}" data-a="win" data-w="${1-me}">${esc(S.t[1-me])} خطفوها</button>`:''}<button data-a="win" data-w="-1">محد جابها</button></div>`;
+  }
+  return score()+`<section class="card">${b}</section>`;
+ },
+ end(){
+  const w=S.s[0]===S.s[1]?-1:S.s[0]>S.s[1]?0:1;
+  return `<div class="end">${w<0?scene:hero(w)}<h2>${w<0?'تعادل! لازم جولة ثانية':'الفوز لـ '+esc(S.t[w])}</h2></div>${score().replaceAll(' on"','"').replaceAll('class="t','style="opacity:1" class="t')}
+  <div class="row"><button class="go" data-a="again">جولة ثانية</button><button data-a="new">أسماء جديدة</button>${S.prev?'<button data-a="undo">تراجع</button>':''}</div>
+  <p class="note" style="text-align:center">لعبتوا ${S.round===1?'جولة وحدة':S.round===2?'جولتين':S.round+' جولات'}. ${S.round<2?'الجولة الثانية فيها تحديات جديدة.':'خلصت التحديات الجديدة في هذي النسخة، فالجولة الجاية فيها تحديات مكررة.'}</p>`;
+ }};
+function draw(){m.innerHTML=views[S.view]();clock();save();scrollTo(0,0)}
+
+const act={
+ open:d=>{S.card={c:+d.c,l:+d.l,ph:'ready',h:0,n:0,x2:0,show:0};S.view='card'},
+ back:()=>{S.card=null;S.view='board'},
+ x2:()=>{S.card.x2=1-S.card.x2},
+ peek:()=>{S.card.ph='peek'},
+ plus:()=>{S.card.n++;beep(880,.06);if(S.card.n>=item().n){stop();S.card.ph='judge'}},
+ hint:()=>{S.card.h++},
+ show:()=>{S.card.show=1},
+ end:()=>{mark();S.view='end'},
+ undo:()=>{const used=S.prev;if(used)S=JSON.parse(used);if(S.card){S.card.ph='judge'}},
+ again:deal,
+ new:()=>{const seen=S.seen;S=fresh();S.seen=seen}
+};
+m.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='start')return start();if(a==='finish')return finish();
+ if(a==='win'){if(S.card.x2)S.x2[S.turn]=1;return award(+b.dataset.w)}
+ act[a](b.dataset);draw();
+});
+m.addEventListener('input',e=>{const i=['t0','t1'].indexOf(e.target.id);if(i>=0){S.t[i]=e.target.value;save()}});
+m.addEventListener('submit',e=>{e.preventDefault();S.t=S.t.map((t,i)=>t.trim()||['فريق الدلة','فريق الفنجال'][i]);deal();draw()});
+
+const boot=d=>{
+ let o=d&&d.view?d:null;
+ if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o&&views[o.view])S={...fresh(),...o};
+ if(S.card&&S.card.ph==='play')S.card.ph='judge';
+ draw();
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8"><title>معاينة جلّسة</title><body style="margin:0;background:#111;color:#fff;font:16px Tahoma" dir="rtl"><p id="er" style="margin:8px">المعاينة على جهازك بس. الشاشة فوق، و4 جوالات تحت. اكتب اسم في كل جوال وابدأ.</p><script>addEventListener("error",e=>{document.getElementById("er").textContent="فيه خطأ: "+(e.message||"ملف ما انفتح")+" "+(e.filename||"")+" سطر "+(e.lineno||"")},true)</script><script type="module">
+import {Hub} from '/src/hub.js';
+window.ERR=[];addEventListener('error',e=>ERR.push(e.message));addEventListener('unhandledrejection',e=>ERR.push(''+(e.reason?.stack||e.reason)));
+const ce=console.error;console.error=(...a)=>{ERR.push(a.map(x=>x?.stack||x).join(' ').slice(0,400));ce(...a)};
+window.saved=null;window.boot=data=>window.hub=new Hub({data:data||{screen:true},url:location.origin+'/123456',store:d=>window.saved=JSON.stringify(d),pack:n=>fetch('/q/'+n+'.json').then(r=>{if(!r.ok)throw Error('pack');return r.json()})});boot();
+class End extends EventTarget{constructor(){super();this.readyState=0}
+ send(m){if(this.readyState!==1)throw Error('closed');const o=this.other;queueMicrotask(()=>o.fire('message',{data:m}))}
+ close(){if(this.readyState===3)return;this.readyState=3;const o=this.other;queueMicrotask(()=>{this.fire('close',{});if(o.readyState!==3){o.readyState=3;o.fire('close',{})}})}
+ fire(t,x){const e=Object.assign(new Event(t),x);this['on'+t]?.(e);this.dispatchEvent(e)}}
+window.FakeWS=class extends End{constructor(url){super();const s=new End();s.other=this;this.other=s;const q=new URL(url).searchParams;
+ setTimeout(()=>{if(this.readyState===3)return;this.readyState=s.readyState=1;this.fire('open',{});hub.attach(s,q.get('role'),q.get('key'))},20)}};
+// لاعبين وهميين
+window.bots=[];
+window.join=n=>{for(const b of bots)b.ws.close();bots.length=0;for(let i=0;i<n;i++){const b={v:null,ws:new FakeWS('ws://x/?role=p&key='+String(i+1).padStart(24,'a'))};b.ws.onmessage=e=>{if(e.data[0]==='{')b.v=JSON.parse(e.data)};b.ws.onopen=()=>setTimeout(()=>b.ws.send(JSON.stringify({join:'لاعب'+(i+1)})),5);bots.push(b)}};
+window.step=()=>{for(const b of bots){const v=b.v;if(!v||b.ws.readyState!==1)continue;b.ws.send('.');
+ const s=o=>b.ws.send(JSON.stringify({k:v.k,...o}));
+ if(v.buzz&&Math.random()<.3)s({a:'buzz'});
+ if(v.input&&v.k>0&&Math.random()<.5)s({a:'text',x:'حكم <b>'});
+ const B=(v.btns||[]).filter(x=>!/^(LP|lead|kick|scr|mode|team|back)$/.test(x[0])&&!/رجوع|سامحناه|جولة أسئلة ثانية|إنهاء|تخطّي/.test(x[1]));
+ if(B.length&&Math.random()<.6)s({a:B[Math.floor(Math.random()*B.length)][0]})}};
+window.play=async(i,ms=6000,speed=40)=>{const r=hub.room;r.menu();r.pick(i);const D=Date.now,t=performance.now();const s0=r.peek().S.played;let off=0;
+ while(performance.now()-t<ms){step();off+=speed*25;Date.now=()=>D.call(Date)+off;for(const c of hub.socks)c.seen=Date.now();for(let j=0;j<speed/20;j++){off+=500;r.beat()}await new Promise(r=>setTimeout(r,4));if(r.peek().S.played>s0){Date.now=D;for(const c of hub.socks)c.seen=D.call(Date);return'done '+Math.round(performance.now()-t)}}
+ Date.now=D;for(const c of hub.socks)c.seen=D.call(Date);return'STUCK g='+i+' '+r.peek().cur.tv().replace(/<[^>]+>/g,' ').slice(0,120)};
+window.frame=(src,w,h)=>{const f=document.createElement('iframe');f.src=src;f.style.cssText=`width:${w}px;height:${h}px;border:0;vertical-align:top`;document.body.append(f);return f};
+addEventListener('error',e=>{document.getElementById('er').textContent='فيه خطأ في ملف: '+e.message+' '+(e.filename||'')+':'+(e.lineno||'')});
+frame('/tv/123456',1280,720);document.body.append(document.createElement('br'));for(let i=1;i<5;i++)frame('/123456?p=v'+i,320,640).style.marginLeft='6px';window.ready=1;
+</script>
