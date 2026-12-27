@@ -4,6 +4,8 @@ import {BANK,PICS} from './bank.js';
 import {PACKS} from './packs.js';
 import {M} from './more.js';
 import {MOREQ} from './cats.js';
+import {HANDQ} from './facts_hand.js';
+import {gen,genKey,genShare} from './gen.js';
 
 // send(key, obj) يرسل لجوال، sendTv(obj) يرسل لكل الشاشات، store(data) يحفظ
 export function createRoom({send,sendTv,store,data,url,pack,tvs=()=>1}){
@@ -63,11 +65,11 @@ let BIDS={},PIDS=[],CATN=[];
 function index(){
  BIDS={};PIDS=[{},{},{}];
  const q=(x,id)=>((BIDS[x[0]]??=[[],[],[]])[x[1]-1]).push(id),p=(x,id)=>(PIDS[x[1]-1][x[0]]??=[]).push(id);
- BANK.forEach((x,i)=>q(x,'q'+i));MOREQ.forEach((x,i)=>q(x,'z'+i));PICS.forEach((x,i)=>p(x,'p'+i));
+ BANK.forEach((x,i)=>q(x,'q'+i));MOREQ.forEach((x,i)=>x[0]==='وش يعني؟'&&x[1]===1||q(x,'z'+i));HANDQ.forEach((x,i)=>q(x,'h'+i));PICS.forEach((x,i)=>p(x,'p'+i));
  for(const [n,d] of packOn){d.b.forEach((x,i)=>q(x,`a${n}.${i}`));d.p.forEach((x,i)=>p(x,`b${n}.${i}`))}
  CATN=Object.keys(BIDS)}
 index();
-const itemOf=id=>{const k=id[0];if(k==='q')return BANK[+id.slice(1)];if(k==='z')return MOREQ[+id.slice(1)];if(k==='p')return PICS[+id.slice(1)];const [n,i]=id.slice(1).split('.').map(Number),d=packOn.get(n);return(k==='a'?d.b:d.p)[i]};
+const itemOf=id=>{const k=id[0];if(k==='q')return BANK[+id.slice(1)];if(k==='z')return MOREQ[+id.slice(1)];if(k==='h')return HANDQ[+id.slice(1)];if(k==='p')return PICS[+id.slice(1)];const [n,i]=id.slice(1).split('.').map(Number),d=packOn.get(n);return(k==='a'?d.b:d.p)[i]};
 const inPack=(x,n)=>x.startsWith(`a${n}.`)||x.startsWith(`b${n}.`);
 function dropPack(n){packOn.delete(n);S.packs=S.packs.filter(x=>x!==n);S.used=S.used.filter(x=>!inPack(x,n))}
 let loading=false,tried=0;
@@ -82,9 +84,13 @@ function fill(){
 function topUp(){let all=0,u=0;for(const d of packOn.values())all+=d.b.length+d.p.length;for(const x of S.used)if(/^[ab]\d/.test(x))u++;if(!packOn.size||u>all/3)fill()}
 // بعد ما يرجع السيرفر من النوم: نفتح نفس الحزم
 if(pack&&S.packs.length){loading=true;Promise.all(S.packs.map(n=>pack(n).then(d=>packOn.set(n,d)).catch(()=>{}))).then(()=>{S.packs=S.packs.filter(n=>packOn.has(n));index();loading=false;topUp()})}
+// الأسئلة المركّبة (gen.js): نحفظ بصمة آخر 1500 سؤال عشان ما تتكرر في الجلسة
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+function made(cat,l,typed){const u=new Set(S.gen??=[]),q=gen(cat,l,{has:k=>u.has(hash(k))},typed);if(q){S.gen.push(hash(genKey(q)));if(S.gen.length>1500)S.gen.splice(0,300)}return q}
 // سؤال بمستوى معيّن (1 إلى 3)، ومن فئة معيّنة أو من أي فئة
-function ask1(l,cat){
+function ask1(l,cat,typed){
  if(cat===undefined){const u=new Set(S.used),A=CATN.filter(c=>c!=='ألغاز'&&BIDS[c][l-1].some(x=>!u.has(x)));cat=A.length?rnd(A):rnd(CATN.filter(c=>BIDS[c][l-1].length))}
+ if(Math.random()<genShare(cat)){const g=made(cat,l-1,typed);if(g)return g}
  const b=itemOf(spend(rnd(freshOf(BIDS[cat][l-1])))),q=b.slice(2,7);q.img=wurl(b[7]);q.cat=b[0];return q}
 const img=(s,c='')=>s?`<img class="qi ${c}" src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:'';
 // رمز كل فئة: يطلع في اختيار الفئات، ومكان الصورة إذا السؤال ما له صورة
@@ -96,7 +102,8 @@ function merge(t){if(!usedOk(t)||!t)return;const L=t.split(',').slice(0,3000).fi
  if(!S.played&&!G.g)for(const n of [...S.packs])if(L.includes('x'+n)&&!S.used.some(x=>inPack(x,n))){dropPack(n);index()}
  L.forEach(x=>u.add(x));S.used=[...new Set([...S.used,...u])]}
 // الحزمة ما تنحسب على الجوال إلا إذا انلعب منها
-const usedOut=()=>{const o=new Set();for(const x of S.used)if(/^[ab]\d/.test(x))o.add('x'+x.slice(1).split('.')[0]);return S.used.filter(x=>x[0]==='x'?!packOn.has(+x.slice(1))||o.has(x):!/^[ab]\d/.test(x)).join(',')};
+const usedOut=()=>{const s=usedAll();return s.length<11900?s:s.slice(s.indexOf(',',s.length-11900)+1)};
+const usedAll=()=>{const o=new Set();for(const x of S.used)if(/^[ab]\d/.test(x))o.add('x'+x.slice(1).split('.')[0]);return S.used.filter(x=>x[0]==='x'?!packOn.has(+x.slice(1))||o.has(x):!/^[ab]\d/.test(x)).join(',')};
 const sd=i=>`<span class="chip" style="--c:${S.sides[i].c}">${esc(S.sides[i].name)}</span>`;
 const strip=()=>`<div class="sides">${S.sides.map((s,i)=>S.mode===1&&!mem(i).length&&!s.score?'':`<div class="side" style="--c:${s.c}">${esc(s.name)}<span class="num" dir="ltr">${s.score}</span></div>`).join('')}</div>`;
 
@@ -221,10 +228,10 @@ const fx=(i,k)=>{const f=S.sides[i].fx,v=f[k];delete f[k];return v};
 
 START.quiz=()=>{G.n=0;qNext()};
 /* ---------- أسرع يد ---------- */
-const opts=q=>mix(q.slice(1)),grid=(o,y)=>`<div class="opts">${o.map(x=>`<div class="${x===y?'yes':''}">${esc(x)}</div>`).join('')}</div>`;
+const opts=q=>mix(q.slice(1)),grid=(o,y)=>`<div class="opts${o.some(x=>x.length>34)?' lng':''}">${o.map(x=>`<div class="${x===y?'yes':''}">${esc(x)}</div>`).join('')}</div>`;
 function qNext(){if(!enough())return;if(G.n===5)return bet();G.n++;G.l=[1,1,2,2,3][G.n-1];G.v=G.l*100;G.q=ask1(G.l);G.o=opts(G.q);G.fresh=1;G.out=new Set();G.cold=[];active().forEach(i=>{if(fx(i,'freeze')){G.out.add(i);G.cold.push(i)}});if(active().every(i=>G.out.has(i))){G.out.clear();G.cold=[]}qOpen(20)}
 function qOpen(t){if(active().every(i=>G.out.has(i)))return qShow(T('none'));go({time:t,end:()=>qShow(T('none')),
- tv:()=>`${strip()}<p>سؤال ${G.n} من 5، بـ ${G.v} نقطة</p>${qh(G.q,'pop')}${CLK}${G.fresh?'<p>اضغط أول 5 ثواني، والصح عليه 50 زيادة.</p>':''}${G.cold.length?`<p class="tease">متجمدين هالسؤال: ${G.cold.map(sd).join(' ')}</p>`:''}`,
+ tv:()=>`${strip()}<p>سؤال ${G.n} من 5، بـ ${G.v} نقطة</p>${qh(G.q,'pop')}${G.q.sel?grid(G.o):''}${CLK}${G.fresh?'<p>اضغط أول 5 ثواني، والصح عليه 50 زيادة.</p>':''}${G.cold.length?`<p class="tease">متجمدين هالسؤال: ${G.cold.map(sd).join(' ')}</p>`:''}`,
  ph:p=>G.out.has(p.s)?{t:G.cold.includes(p.s)?'متجمدين!':'انقفل عليكم',s:'تفرّج وتعلّم.'}:{buzz:1},
  on:(p,a)=>{if(a==='buzz'&&!G.out.has(p.s))qAns(p)}})}
 function qAns(p){snd.buzz();const quick=G.fresh&&left>=15000?50:0;G.fresh=0;const fast=fx(p.s,'cut'),bad=x=>{snd.bad();miss(p);if(x)G.o=G.o.filter(y=>y!==x);add(p.s,-G.v/2);G.out.add(p.s);const l=T('wrong');go({shake:1,time:3.2,quiet:1,end:()=>qOpen(15),tv:()=>`<h2>غلط!</h2>${loserPic()}<p class="tease">${l}</p><p>${sd(p.s)} ناقص ${G.v/2}</p>`})};
@@ -306,7 +313,7 @@ function final(){const r=active().sort((x,y)=>S.sides[y].score-S.sides[x].score)
 // كل مرحلة = go({time, tv, ph, on, end, next}) ونفس محرك tv.html
 ['مين أسرع؟','تمثيل بدون صوت','كلمات محظورة','سباق مع الوقت'].forEach((x,i)=>GAMES[i][3]=x);
 GAMES.push(
- ['board','لوحة التحدي','كل طرف يختار فئاته و3 وسائل مساعدة. الأسئلة بـ200 و400 و600، واللي ما تعرفونه يخطفه الخصم بنص نقاطه.','اختر فئاتك وجاوب'],
+ ['board','لوحة التحدي','كل طرف يختار فئاته و3 وسائل مساعدة. الأسئلة بـ200 و400 و600، واكتبوا الجواب من الجوال، أو اطلعوا الخيارات بنص النقاط. واللي ما تعرفونه يخطفه الخصم.','اختر فئاتك وجاوب'],
  ['mil','المليون','7 أسئلة توصلك للمليون، ومعك 3 مساعدات. غلطة وحدة ترجّعك لآخر نقطة أمان.','مين يوصل للمليون؟'],
  ['bag','الشنطة','12 شنطة، وحدة منها لك. افتح الباقي، والمصرفي يحاول يشتري شنطتك.','تبيع ولا تكمّل؟'],
  ['maf','المافيا','في الليل المافيا تختار ضحية، وفي النهار تصوّتون على المشتبه. كل واحد دوره في جواله، لا توريه أحد.','مين الخاين؟',4],
@@ -329,8 +336,8 @@ const BV=[200,400,600];
 // أقسام الفئات: عدّل الترتيب والأسماء هنا. فئات الصور مربوطة بأنواع «تحدي الصور»
 const PCAT={'صور أعلام':'علم أي دولة؟','صور معالم':'وش هالمعلم؟','صور حيوانات':'وش هالحيوان؟','صور كائنات نادرة':'وش اسم هالكائن؟','صور أكلات':'وش هالأكلة؟','صور فواكه وخضار':'وش هالفاكهة أو الخضرة؟','صور سيارات':'وش هالسيارة؟','صور أشياء':'وش هالشي؟'};
 const GRP=[['ثقافة',['السعودية','إسلاميات','تاريخ','لغة وأمثال','كمّل المثل','وش يعني؟','ألغاز','ثقافة عامة','كتب ولوحات']],['حول العالم',['جغرافيا','عواصم','مدن العالم','معالم','طبيعة','مشاهير العالم','شركات','فلوس وعملات','مطارات وجامعات']],['رياضة',['كورة','كورة سعودية','نجوم الكورة','أندية وملاعب','رياضة','نجوم السلة','نجوم التنس']],['ترفيه وتقنية',[ACT,'أفلام وأنمي','سينما ومسلسلات','ألعاب فيديو','ألعاب وسيارات','سيارات','تقنية']],['علوم وحياة',['علوم','اختراعات وعلماء',MATH,'فضاء','حيوانات','جسم الإنسان','أكل']],['صور',Object.keys(PCAT)]];
-const AID={opt:['اختيارات','تطلع لكم 4 اختيارات'],time:['وقت زيادة','30 ثانية فوق وقتكم'],swap:['غيّر السؤال','سؤال ثاني بنفس القيمة'],dbl:['دبل','الصح بضعف النقاط'],pit:['الحفرة','إذا جبتوها، تنقص قيمتها من أقوى خصم'],lock:['قفل الخطف','محد يخطف سؤالكم']},PRE=['dbl','pit','lock'];
-const pool=(c,l)=>c===MATH||c===ACT?Array(9).fill('-'):(PCAT[c]?PIDS[l][PCAT[c]]:BIDS[c]?.[l])||[];
+const AID={del:['حذف إجابتين','ينشال غلطين من الخيارات'],time:['وقت زيادة','30 ثانية فوق وقتكم'],swap:['غيّر السؤال','سؤال ثاني بنفس القيمة'],dbl:['دبل','الصح بضعف النقاط'],pit:['الحفرة','إذا جبتوها، تنقص قيمتها من أقوى خصم'],lock:['قفل الخطف','محد يخطف سؤالكم']},PRE=['dbl','pit','lock'];
+const pool=(c,l)=>c===MATH||c===ACT||genShare(c)?Array(9).fill('-'):(PCAT[c]?PIDS[l][PCAT[c]]:BIDS[c]?.[l])||[];
 // حسبة سريعة: مسألة جديدة كل مرة
 function mathQ(l){const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let t,v;
  if(l===0){const a=R(12,49),b=R(12,49);t=`${a} + ${b}`;v=a+b}else if(l===1){const a=R(6,12),b=R(6,12),c=R(11,40);t=`${a} × ${b} + ${c}`;v=a*b+c}else{const a=R(13,29),b=R(6,9),c=R(15,60);t=`${a} × ${b} - ${c}`;v=a*b-c}
@@ -349,7 +356,8 @@ function bAct(i,c,l){
 }
 function bQ(l,c){
  if(c===MATH)return mathQ(l);
- if(!PCAT[c])return ask1(l+1,c);
+ // السؤال اللي جوابه جملة طويلة أو معتمد على الخيارات، تطلع خياراته من البداية
+ if(!PCAT[c]){const q=ask1(l+1,c,1);if(q[1].split(' ').length>4||/من هذ|من التالي|من هالخيارات/.test(q[0]))q.sel=1;return q}
  const r=itemOf(spend(rnd(freshOf(pool(c,l)))));let w=r.slice(4);
  if(!w.length){const same=PICS.filter(x=>x[0]===r[0]&&x[2]!==r[2]);w=[...mix(same.filter(x=>x[1]===r[1])),...mix(same)].map(x=>x[2]).filter((x,j,a)=>a.indexOf(x)===j).slice(0,3)}
  const q=[r[0],r[2],...w];q.img=wurl(r[3]);q.pic=1;return q}
@@ -400,39 +408,53 @@ function bTurn(same){
 // الليدر يصحّح نقاط أي طرف
 function bFix(){let t=null;go({tv:()=>`${strip()}<h2>تعديل النقاط</h2><p>الليدر يعدّلها من جواله.</p>`,ph:p=>p!==leader()?{t:'الليدر يعدّل النقاط'}:t===null?{t:'نقاط مين؟',btns:active().map(i=>['s'+i,`${S.sides[i].name}: ${S.sides[i].score}`,''])}:{t:S.sides[t].name,big:''+S.sides[t].score,cols:2,btns:[['p','زد 100','ok'],['m','نقّص 100','hot'],['no','طرف ثاني','x']]},
  on:(p,a)=>{if(p!==leader())return;if(a==='no')t=null;else if(a[0]==='s'&&active().includes(+a.slice(1)))t=+a.slice(1);else if(t!==null&&(a==='p'||a==='m'))add(t,a==='p'?100:-100);refresh();save()},next:[['تم',()=>bTurn(1)]]})}
+// الجواب المكتوب: نتسامح في الهمزات و«ال» وغلطة إملائية، بس ما نقبل شي أقرب لجواب غلط
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+const latin=x=>x.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+const isYear=q=>/^\d{3,4}$/.test(q[1])&&/سنة|عام|متى/.test(q[0]),YT=[1,3,5];
+const PLAIN=new Set(['كوريا','جنوبيه','شماليه','ملعب','نادي','جامعه','مطار','جبل','نهر','بحيره','جزيره','سوره','شركه','مدينه','فريق','متحف','برج','مبني','دولي','محمد','عبدالله','بحر','غينيا','سان','جزر','ابن','ابو']);
+function ansOk(x,q,l){
+ const F=y=>norm(latin(y.replace(/\([^)]*\)/g,' '))),a=F(x),b=F(q[1]);if(!a||!b)return false;
+ if(/^\d+$/.test(b)){const n=a.match(/\d+/);return !!n&&(isYear(q)?Math.abs(n[0]-b)<=YT[l]:+n[0]===+b)}
+ const z=y=>y.replace(/ /g,''),A=z(a),B=z(b),W=q.slice(2).map(F),tol=/\d/.test(b)?0:B.length>=8?2:B.length>=4?1:0,d=lev(A,B);
+ if(d===0)return true;if(d<=tol&&W.every(w=>lev(A,z(w))>d))return true;
+ // آخر كلمتين من الاسم تكفي، مثل «فان جوخ»
+ const tail=y=>y.split(' ').slice(-2).join(''),bt=tail(b);if(bt.length>=6&&bt!==B&&lev(A,bt)<=1&&W.every(w=>lev(A,tail(w))>1))return true;
+ const wd=y=>y.split(' ').filter(t=>t.length>=4&&!PLAIN.has(t)&&!/^(سوفت|غيم|جيم|استودي|ستودي|انترتين|انتراكتيف)/.test(t)),bad=new Set(W.flatMap(wd));
+ return wd(b).some(t=>!bad.has(t)&&wd(a).some(u=>u===t||t.length>=6&&lev(u,t)<=1))}
 function bAsk(i,c,l){
  if(G.cs[c]===ACT)return bAct(i,c,l);
  const key=c+'-'+l,cat=G.cs[c],v=BV[l],A=G.aid[i],arm=new Set(G.arm),dbl=arm.has('dbl'),w=v*(dbl?2:1),oth=()=>active().filter(x=>x!==i),nm=i=>S.sides[i].name;
  G.done[key]=(G.done[key]||0)+1;arm.forEach(k=>A.delete(k));G.arm=new Set();dbl?snd.cash():snd.whoosh();
- let q=bQ(l,cat),o=null,sel=-1;const out=new Set();
- const head=()=>`<p>${cat}، ${v} نقطة${arm.size?` <b class="tease">${[...arm].map(k=>AID[k][0]).join('، ')}</b>`:''}</p>${bqv(q,'pop')}`;
- const ops=()=>o?`<div class="opts">${o.map((x,j)=>`<div class="${out.has(j)?'no':sel===j?'sel':''}">${esc(x)}</div>`).join('')}</div>`:'';
- // مين جابها: -1 محد
- const res=who=>{let L='';if(who<0)snd.bad();else{const n=who===i?w:v/2;add(who,n);snd.ok();L=`<p class="big pop">${sd(who)} <b dir="ltr">+${n}</b></p>`;
+ // half: طلعوا الخيارات، فالنقاط نص. said: الجواب اللي كتبوه وما انحسب
+ let q=bQ(l,cat),o=q.sel?opts(q):null,half=0,sel=-1,said='';const out=new Set(),full=()=>half?w/2:w,part=()=>half?v/4:v/2;
+ const head=()=>`<p>${cat}، ${half?`${w/2} بدل ${w}`:w} نقطة${arm.size?` <b class="tease">${[...arm].map(k=>AID[k][0]).join('، ')}</b>`:''}</p>${bqv(q,'pop')}`;
+ const ops=()=>o?`<div class="opts${o.some(x=>x.length>34)?' lng':''}">${o.map((x,j)=>`<div class="${out.has(j)?'no':sel===j?'sel':''}">${esc(x)}</div>`).join('')}</div>`:'';
+ // مين جابها: -1 محد. إذا كتبوا جواب قريب وما انحسب، الليدر يقدر يحسبه
+ const res=who=>{let L='',n=0;if(who<0)snd.bad();else{n=who===i?full():part();add(who,n);snd.ok();L=`<p class="big pop">${sd(who)} <b dir="ltr">+${n}</b></p>`;
    if(who===i&&arm.has('pit')){const t=oth().sort((x,y)=>S.sides[y].score-S.sides[x].score)[0];if(t!==undefined){add(t,-v);snd.laugh();L+=`<p class="pop">طاح في الحفرة: ${sd(t)} <b dir="ltr">-${v}</b></p>`}}}
-  const tl=who<0?T('none'):who===i?T('right'):`خطفوها من ${nm(i)} وهم يتفرجون.`;
-  go({time:6,quiet:1,shake:who<0?1:0,end:bTurn,tv:()=>`${strip()}<p>الجواب</p><h2>${esc(q[1])}</h2>${L||'<p>محد جابها</p>'}<p class="tease">${esc(tl)}</p>`,ph:p=>({t:who<0?'محد جابها':p.s===who?'لكم!':'أخذها '+nm(who),big:q[1]}),next:[['كمّل',bTurn]]})};
- // بدون اختيارات: الجواب بالصوت والليدر يحكم
- const judge=()=>{snd.drum();const yr=/^\d{3,4}$/.test(q[1])&&/سنة|عام|متى/.test(q[0])?`<p>السنة تنحسب إذا الفرق ${[1,3,5][l]} أو أقل.</p>`:'';
-  go({tv:()=>`${qh(q,'','')}<p class="big pop">${esc(q[1])}</p><h2>مين جابها؟</h2>${yr}<p>الليدر يحكم.</p>`,ph:p=>({t:p===leader()?'مين جابها؟':'الجواب',big:q[1]}),next:[[nm(i)+' +'+w,()=>res(i)],...(arm.has('lock')?[]:oth().map(x=>[nm(x)+' خطفوها +'+v/2,()=>res(x)])),['محد جابها',()=>res(-1)]]})};
+  const tl=who<0?T('none'):who===i?T('right'):`خطفوها من ${nm(i)} وهم يتفرجون.`,near=said&&who!==i;
+  go({time:near?12:6,quiet:1,shake:who<0?1:0,end:bTurn,tv:()=>`${strip()}<p>الجواب</p><h2>${esc(q[1])}</h2>${near?`<p>${sd(i)} كتبوا: ${esc(said)}</p>`:''}${L||'<p>محد جابها</p>'}<p class="tease">${esc(tl)}</p>`,ph:p=>({t:who<0?'محد جابها':p.s===who?'لكم!':'أخذها '+nm(who),big:q[1]}),
+   next:[['كمّل',bTurn],...(near?[['جوابهم صح، احسبه',()=>{if(who>=0)add(who,-n);said='';res(i)}]]:[])]})};
  const steal=()=>{
-  if(arm.has('lock')||!oth().length)return o?res(-1):judge();
-  if(!o)return go({time:30,mood:'tense',end:judge,tv:()=>`${head()}${CLK}<h2>فرصة الخطف!</h2><p>الباقين يقولون جوابهم الحين، ونص النقاط لأول جواب صح.</p>`,ph:p=>p.s===i?{t:'قلتوا جوابكم',s:'ادعوا إنه صح.'}:{t:'قولوا جوابكم!',vib:1},next:[['اكشف الجواب',judge]]});
-  const tried=new Set();if(sel>=0)out.add(sel);sel=-1;
-  go({time:20,mood:'tense',end:()=>res(-1),tv:()=>`${head()}${ops()}${CLK}<h2>فرصة الخطف!</h2>`,ph:p=>p.s===i?{t:'راحت عليكم',s:'ادعوا إنهم يغلطون.'}:tried.has(p.s)?{t:'غلط! خلصت محاولتكم'}:{t:'اخطفوها!',s:'لكم محاولة وحدة.',vib:1,btns:o.map((x,j)=>['o'+j,x,'']).filter((_,j)=>!out.has(j))},
+  if(arm.has('lock')||!oth().length)return res(-1);
+  if(!o)o=opts(q);if(sel>=0)out.add(sel);sel=-1;const tried=new Set();
+  go({time:25,mood:'tense',end:()=>res(-1),tv:()=>`<div class="tight two">${head()}${ops()}</div>${CLK}<h2>فرصة الخطف بـ ${part()}!</h2>${said?`<p>${sd(i)} كتبوا «${esc(said)}» وما انحسبت.</p>`:''}`,ph:p=>p.s===i?{t:'راحت عليكم',s:'ادعوا إنهم يغلطون.'}:tried.has(p.s)?{t:'غلط! خلصت محاولتكم'}:{t:'اخطفوها!',s:'لكم محاولة وحدة.',vib:1,btns:o.map((x,j)=>['o'+j,x,'']).filter((_,j)=>!out.has(j))},
    on:(p,a)=>{const j=+a.slice(1);if(p.s===i||tried.has(p.s)||a[0]!=='o'||!o[j]||out.has(j))return;if(o[j]===q[1])return res(p.s);snd.bad();tried.add(p.s);out.add(j);oth().every(x=>tried.has(x))?res(-1):refresh()}})};
  const fin=()=>o&&sel>=0&&o[sel]===q[1]?res(i):steal();
- go({time:60,end:fin,tv:()=>`${head()}${ops()}${CLK}<p>الجواب عند ${sd(i)}</p>`,
-  ph:p=>{if(p.s!==i)return{t:arm.has('lock')?'مقفلة عليكم':'جهّزوا جواب الخطف',s:arm.has('lock')?'ما تقدرون تخطفون هالسؤال.':'بصوت واطي، لا تساعدونهم.'};
-   const H=['opt','time','swap'].filter(k=>A.has(k)&&!(k==='opt'&&o)).map(k=>['h'+k,AID[k][0],'x']);
-   return o?{t:sel<0?'اختاروا الجواب':'متأكدين؟',btns:[...o.map((x,j)=>['o'+j,x,sel===j?'sel':'']),...(sel>=0?[['done','جواب نهائي','hot']]:[]),...H]}:{t:'قولوا الجواب بصوت عالي',btns:[['done','قلنا جوابنا','ok tall'],...H]}},
-  on:(p,a)=>{if(p.s!==i)return;const k=a.slice(1);
-   if(a==='done')return !o||sel>=0?fin():0;
-   if(a[0]==='o'&&o?.[+k])sel=+k;
-   else if(a[0]==='h'&&A.has(k)){if(k==='opt'&&!o)o=opts(q);else if(k==='time')left+=30000;else if(k==='swap'){q=bQ(l,cat);sel=-1;if(o)o=opts(q)}else return;A.delete(k);snd.whoosh()}
-   refresh()}});
+ go({time:60,end:fin,tv:()=>`${o?`<div class="tight two">${head()}${ops()}</div>`:head()}${CLK}<p>${sd(i)} ${o?'يختارون من الجوال':'يكتبون الجواب من الجوال'}${!o&&isYear(q)?`، والفرق المسموح ${YT[l]}`:''}</p>`,
+  ph:p=>{if(p.s!==i)return{t:arm.has('lock')?'مقفلة عليكم':'جهّزوا جواب الخطف',s:arm.has('lock')?'ما تقدرون تخطفون هالسؤال.':'إذا غلطوا، تطلع لكم الخيارات.'};
+   const H=['del','time','swap'].filter(k=>A.has(k)&&(k!=='del'||o&&!out.size)).map(k=>['h'+k,AID[k][0],'x']);
+   return o?{t:sel<0?'اختاروا الجواب':'متأكدين؟',btns:[...o.map((x,j)=>['o'+j,x,sel===j?'sel':'']).filter((_,j)=>!out.has(j)),...(sel>=0?[['done','جواب نهائي','hot']]:[]),...H]}
+    :{t:`اكتبوا الجواب بـ ${w}`,s:'أول جواب ينرسل هو المعتمد.',input:{ph:'جوابكم',go:'ثبّتوا الجواب',max:40,num:/^\d+$/.test(q[1])?1:0},btns:[['show',`اطلعوا الخيارات، والصح بـ ${w/2}`,'hot'],...H]}},
+  on:(p,a,x)=>{if(p.s!==i)return;const k=a.slice(1);
+   if(a==='text'){x=x.trim();if(o||!x)return;if(ansOk(x,q,l))return res(i);said=x;snd.bad();return steal()}
+   if(a==='done')return o&&sel>=0?fin():0;
+   if(a==='show'){if(o)return;o=opts(q);half=1;snd.whoosh()}
+   else if(a[0]==='o'&&o?.[+k]&&!out.has(+k))sel=+k;
+   else if(a[0]==='h'&&A.has(k)){if(k==='del'&&o&&!out.size){mix(o.map((_,j)=>j).filter(j=>o[j]!==q[1])).slice(0,2).forEach(j=>out.add(j));if(out.has(sel))sel=-1}else if(k==='time')left+=30000;else if(k==='swap'){q=bQ(l,cat);sel=-1;out.clear();o=o&&half||q.sel?opts(q):null;if(q.sel)half=0}else return;A.delete(k);snd.whoosh()}
+   else return;refresh()}});
 }
-
 /* ---------- المليون ---------- */
 const LAD=[['ألف',50],['5 آلاف',100],['20 ألف',150],['50 ألف',250],['100 ألف',350],['500 ألف',500],['مليون',800]];
 START.mil=()=>{G.q=chairs(S.mode===1?3:4);mTurn()};
@@ -627,9 +649,12 @@ function each({n,of,time,head,btns,cols,right,val,show}){
 }
 const rounds=(of,f)=>{G.n=0;G.nx=()=>{if(!enough())return;if(G.n===of)return over();G.n++;f(G.n,of)};G.nx()};
 
-START.tf=()=>rounds(8,(n,of)=>{const [t,y,why]=take('tf');each({n,of,time:20,cols:2,head:`<p class="big pop">${t}</p>`,btns:()=>[['y','صح','ok'],['n','خرط','hot'],['Y','والله صح','ok'],['N','والله خرط','hot']],
+// بعض الجولات من مولّد الأسئلة عشان ما يخلص المحتوى
+const NUMC=['السعودية','تاريخ','تقنية','اختراعات وعلماء','فضاء','أفلام وأنمي','ألعاب فيديو'],pickG=(cs,f)=>{for(let i=0;i<30;i++){const q=made(rnd(cs),rnd([0,1,1,2]));if(q&&!q.sel&&f(q))return q}return null};
+const tfNew=()=>{const q=pickG(['عواصم','علوم','سيارات','أكل','كورة','رياضة','ثقافة عامة'],()=>1);if(!q)return take('tf');const y=rnd([0,1]);return[`<br>الجواب: `,y,'الجواب '+esc(q[1])]};
+START.tf=()=>rounds(8,(n,of)=>{const [t,y,why]=n%3?take('tf'):tfNew();each({n,of,time:20,cols:2,head:`<p class="big pop">${t}</p>`,btns:()=>[['y','صح','ok'],['n','خرط','hot'],['Y','والله صح','ok'],['N','والله خرط','hot']],
  val:a=>{const sure=a===a.toUpperCase(),ok=(a.toLowerCase()==='y')===!!y;return ok?sure?200:100:sure?-100:0},show:()=>`<p>${t}</p><h2>${y?'صح!':'خرط!'}</h2><p class="big">${why}</p>`})});
-START.num=()=>rounds(6,(n,of)=>{const [t,v,st]=take('num'),r=Math.random();let x=v;if(r>.33){const d=st*(1+Math.floor(Math.random()*2));x=v+(r>.66?d:-d);if(x<=0)x=v+d}
+START.num=()=>rounds(6,(n,of)=>{const g=n%2?null:pickG(NUMC,q=>/^\d+$/.test(q[1])),[t,v,st]=g?[g[0],+g[1],rnd([3,5,8])]:take('num'),r=Math.random();let x=v;if(r>.33){const d=st*(1+Math.floor(Math.random()*2));x=v+(r>.66?d:-d);if(x<=0||v>1500&&v<=2025&&x>2025)x=v+(x<=0?d:-Math.abs(d))}
  const k=x===v?'e':v>x?'u':'d';each({n,of,time:25,head:`<p class="big pop">${t}</p><h1 class="pop" dir="ltr">${x}</h1>`,btns:()=>[['u','الصحيح أعلى','ok'],['e','مضبوط','sel'],['d','الصحيح أقل','hot']],val:a=>a===k?k==='e'?200:100:0,show:()=>`<p>${t}</p><p>عرضنا ${x}</p><h1 class="pop" dir="ltr">${v}</h1>`})});
 
 START.coin=()=>rounds(4,(n,of)=>{const q=ask1([1,2,2,3][n-1]),o=opts(q),c={},ok=new Set(),N=10,my=s=>c[s]??=o.map(()=>0),sum=s=>my(s).reduce((a,b)=>a+b,0),ri=o.indexOf(q[1]);

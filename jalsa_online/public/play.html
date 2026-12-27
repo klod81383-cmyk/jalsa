@@ -122,7 +122,7 @@ function show(v){
  const m=$('m'),keep=$('in')?.value,foc=document.activeElement===$('in');m.textContent='';m.className=V.lob||V.cards?'list':'';
  if(V.t)m.append(el('h1','',V.t));if(V.s)m.append(el('p','',V.s));if(V.big)m.append(el('p','big',V.big));
  if(V.ban){const b=el('div','ban');V.ban.forEach(x=>b.append(el('span','',x)));m.append(b)}
- if(V.input){const f=el('form'),i=el('input');i.id='in';i.maxLength=V.input.max||14;i.placeholder=V.input.ph;i.setAttribute('aria-label',V.input.ph);i.autocomplete='off';
+ if(V.input){const f=el('form'),i=el('input');i.id='in';i.maxLength=V.input.max||14;i.placeholder=V.input.ph;i.setAttribute('aria-label',V.input.ph);i.autocomplete='off';if(V.input.num)i.inputMode='numeric';
   i.value=(o.k===V.k&&keep)||(V.join&&get('name'))||'';
   f.append(i,el('button','ok',V.input.go));f.onsubmit=e=>{e.preventDefault();const x=i.value.trim();if(!x)return;if(V.join){set('name',x);send({join:x,used:get('used1')||''})}else send({k:V.k,a:'text',x})};m.append(f);if(foc)i.focus()}
  if(V.lob){
