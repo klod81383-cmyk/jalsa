@@ -800,7 +800,7 @@ function cEnd(win,why){add(win,200);snd.win();confetti();go({tv:()=>`<div class=
 /* ---------- القاضي: محكمة فيها ادعاء ودفاع وأدلة مفاجئة. المحتوى في src/court.js ---------- */
 GAMES.push(['judge','القاضي','قاضي ومتهم ومدعي ومحامين، ومع العدد شهود وحاجب. ترافعوا، وارموا أدلة مفاجئة، وانتبهوا: القاضي ممكن ينرشي بكرتون تمر!','محكمة وأدلة مفاجئة',4]);
 ICON.push('<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="78" width="54" height="12" rx="4" fill="#fff4e3"/><rect x="22" y="69" width="38" height="11" rx="3" fill="#c98a3a"/><g transform="rotate(-38 54 40)"><rect x="50" y="36" width="50" height="10" rx="5" fill="#c98a3a"/><rect x="26" y="20" width="28" height="42" rx="5" fill="#ffcb45"/><path d="M22 20h36M22 62h36" stroke="#fff4e3" stroke-width="8" stroke-linecap="round"/></g></svg>');
-Object.assign(C,{case:COURT.case,evp:COURT.evp,evd:COURT.evd,twist:COURT.twist});
+Object.assign(C,{case:COURT.case,soft:COURT.soft,evp:COURT.evp,evd:COURT.evd,twist:COURT.twist});
 const JK=['J','D','P','L','K','W','V','H'],JN={J:'القاضي',D:'المتهم',P:'المدعي',L:'محامي المتهم',K:'محامي المدعي',W:'شاهد',V:'شاهد',H:'الحاجب'},SN=['الدفاع','الادعاء'];
 const jr=p=>JK.find(k=>G.r[k]===p),js=p=>({D:0,L:0,P:1,K:1})[jr(p)]??-1,jon=k=>G.r[k]?.on;
 // أسماء المتهم والمدعي داخل النص. القضية اللي يكتبونها ما نبدّل فيها رموز
@@ -810,40 +810,49 @@ const jTeam=()=>`<div class="row">${JK.filter(k=>G.r[k]).map(k=>`<span class="ch
 // الميزان يميل للطرف اللي أدلته أقوى
 const jBal=()=>{const a=Math.max(-16,Math.min(16,(G.sc[0]-G.sc[1])*5));return`<div class="jb"><span>${SN[1]} <b>${G.sc[1]}</b></span><svg viewBox="0 0 200 92" aria-hidden="true"><path d="M100 14v66M72 84h56" stroke="#fff4e3" stroke-width="7" stroke-linecap="round"/><g transform="rotate(${a} 100 18)"><path d="M30 18h140" stroke="#ffcb45" stroke-width="7" stroke-linecap="round"/><g transform="rotate(${-a} 30 18)"><path d="M30 18 12 52h36z" fill="none" stroke="#fff4e3" stroke-width="2"/><path d="M8 52h44q-4 17-22 17T8 52z" fill="#5fe0cf"/></g><g transform="rotate(${-a} 170 18)"><path d="M170 18l-18 34h36z" fill="none" stroke="#fff4e3" stroke-width="2"/><path d="M148 52h44q-4 17-22 17t-22-17z" fill="#ff8f6b"/></g></g><circle cx="100" cy="16" r="7" fill="#fff4e3"/></svg><span>${SN[0]} <b>${G.sc[0]}</b></span></div>`};
 const jCard=(x,top,ok)=>`<div class="jv"><small>${top}</small><p>${x}</p>${ok===undefined?'':`<b class="js pop ${ok?'y':'n'}">${ok?'مقبول':'مرفوض'}</b>`}</div>`;
-START.judge=()=>{if(online().length<4)return say('المحكمة تبي 4 لاعبين على الأقل',menu);if(!enough())return;
- go({tv:()=>`<h2>من وين تجي الدعوى؟</h2><p>عشوائية: قضية جاهزة ومعها أدلتها. أو اكتبوها أنتم عن سالفة صارت بينكم.</p>${both('s')}`,ph:p=>p===leader()?{t:'عشوائية ولا تكتبونها؟'}:{t:'الليدر يختار نوع الدعوى'},next:[['دعوى عشوائية',jRnd],['نكتبها حنا',jWrite]]})};
-function jRnd(){G.c=take('case');jCast()}
-function jWrite(){const v=new Map(),fin=()=>{const L=[...v.values()];if(!L.length)return jRnd();L.length>1?jPick(L):jOwn(L[0])};
- go({time:75,end:fin,tv:()=>`<h2>اكتبوا الدعوى</h2>${CLK}<p>التهمة بس وبدون اسم، والمتهم تختاره القرعة. مثل: «ياكل من صحن غيره ويقول بس أذوق».</p><p class="tease">وصلنا ${v.size} من ${online().length}</p>`,
-  ph:p=>v.has(p.id)?{t:'وصلت دعواك',s:v.get(p.id)}:{t:'وش سوّى المتهم؟',input:{ph:'التهمة، بدون اسم',go:'ارفع الدعوى',max:60},btns:[['no','ما عندي شي','x']]},
-  on:(p,a,x)=>{x=x.trim();if(v.has(p.id)||p.jx===cur.k)return;if(a==='text'&&x)v.set(p.id,x);else if(a==='no')p.jx=cur.k;else return;snd.tick();online().every(q=>v.has(q.id)||q.jx===cur.k)?fin():refresh()},next:[['خلاص، كمّل',fin]]})}
-function jPick(L){L=mix(L).slice(0,8);go({time:40,end:()=>jOwn(rnd(L)),tv:()=>`<h2>أي دعوى تنظر فيها المحكمة؟</h2><div class="opts lng">${L.map(x=>`<div>${esc(x)}</div>`).join('')}</div>${CLK}`,ph:p=>p===leader()?{t:'اختر الدعوى',btns:[...L.map((x,i)=>['o'+i,x,'']),['r','اختر لنا','x']]}:{t:'الليدر يختار الدعوى'},
- on:(p,a)=>{if(p!==leader())return;const x=a==='r'?rnd(L):a[0]==='o'&&L[+a.slice(1)];if(x)jOwn(x)}})}
-const jOwn=x=>{G.c=['دعوى من الجلسة','',[],[],[]];G.c.own=x;jCast()};
+START.judge=()=>{if(online().length<4)return say('المحكمة تبي 4 لاعبين على الأقل',menu);if(!enough())return;const n=(G.box||[]).length;
+ go({tv:()=>`<h2>من وين تجي الدعوى؟</h2><p>كلكم تكتبون والقرعة تسحب وحدة، أو جريمة جاهزة ومعها أدلتها.</p>${n?`<p class="tease">باقي ${n} في الصندوق</p>`:''}${both('s')}`,ph:p=>p===leader()?{t:'وش نوع القضية؟'}:{t:'الليدر يختار نوع القضية'},next:[...(n?[['اسحب من الصندوق',jDraw]]:[]),['كلنا نكتب',jWrite],['جريمة عشوائية',()=>jRnd('case')],['سوالف الربع',()=>jRnd('soft')]]})};
+function jRnd(k){G.c=take(k);jCast()}
+// الكل يكتب، والقرعة تسحب وحدة، والباقي يبقى في الصندوق للقضايا الجاية
+function jWrite(){const v=new Map(),idea=mix(COURT.idea),fin=()=>{const L=[...v].map(([id,x])=>({x,by:byId(id)?.name||''}));if(!L.length)return jRnd('case');G.box=L;jDraw()};
+ go({time:90,end:fin,tv:()=>`<h2>كل واحد يكتب جريمة!</h2>${CLK}<p>اكتب وش سوّى المتهم، وبدون أسماء. القرعة تختار القضية والمتهم، ويمكن تطلع أنت!</p><p class="big">في الصندوق ${v.size} من ${online().length}</p>`,
+  ph:p=>v.has(p.id)?{t:'دخلت الصندوق',s:v.get(p.id)}:{t:'وش سوّى المتهم؟',input:{ph:'مثل: سرق كفرات خويه',go:'ارمها في الصندوق',max:60},btns:[['no','ما عندي فكرة، اكتبوا عني','x']]},
+  on:(p,a,x)=>{x=x.trim();if(v.has(p.id))return;if(a==='text'&&x)v.set(p.id,x);else if(a==='no')v.set(p.id,idea.pop()||rnd(COURT.idea));else return;snd.tick();online().every(q=>v.has(q.id))?fin():refresh()},next:[['خلاص، اسحبوا',fin]]})}
+function jDraw(){const n=G.box.length,w=Math.floor(Math.random()*n),[c]=G.box.splice(w,1),fin=()=>{G.c=['دعوى من الجلسة','',[],[],[]];G.c.own=c.x;G.c.by=c.by;jCast()};snd.drum();
+ go({time:5,quiet:1,end:fin,tv:()=>`<h2>القرعة تسحب القضية…</h2><div class="jx">${Array.from({length:n},(_,i)=>`<svg class="${i===w?'w':''}" style="--i:${i}" viewBox="0 0 100 70" aria-hidden="true"><rect x="3" y="3" width="94" height="64" rx="7" fill="#fff4e3"/><path d="M5 8l45 34L95 8" fill="none" stroke="#c98a3a" stroke-width="5"/><circle cx="50" cy="44" r="11" fill="#c5161f"/></svg>`).join('')}</div>`,ph:()=>({t:'يا رب مو أنا',s:'المتهم بعد بالقرعة.'}),next:[['افتحها',fin]]})}
 // القاضي هو الأقل حكماً قبل، والباقي قرعة
 function jCast(){if(online().length<4)return say('المحكمة تبي 4 لاعبين على الأقل',menu);
- const A=mix(online()).sort((a,b)=>(a.jg||0)-(b.jg||0)),R=[A[0],...mix(A.slice(1))];G.r={};JK.forEach((k,i)=>{if(R[i])G.r[k]=R[i]});const w=rnd([0,1]);G.ws={W:w,V:1-w};snd.whoosh();
+ const A=mix(online()).sort((a,b)=>(a.jg||0)-(b.jg||0)),R=[A[0],...mix(A.slice(1))];G.r={};JK.forEach((k,i)=>{if(R[i])G.r[k]=R[i]});const w=rnd([0,1]);G.ws={W:w,V:1-w};G.nk=rnd(COURT.nick);
+ // الحقيقة: هل المتهم سواها؟ وإذا بريء فيه فاعل حقيقي بينكم. تطلع في الجوال السري بس
+ const tg=rnd([0,1]),tx=tg?null:rnd(R.filter(p=>p!==G.r.J&&p!==G.r.D));G.tr={g:tg,x:tx,t:rnd(tg?COURT.trg:COURT.tri)};snd.whoosh();
  const J={J:'اسمع، اطرق، واحكم. وقرارك نهائي.',D:'أقنع القاضي إنك بريء، حتى لو سويتها.',P:'أثبت إن حقك ضايع.',L:'دافع عن المتهم بالأدلة والاعتراضات.',K:'دافع عن المدعي بالأدلة والاعتراضات.',H:'عندك مفاجأة وحدة ترميها متى ما تبي.'};
- go({tv:()=>`<p>${G.c[0]}</p><h2>${esc(jClaim())}</h2>${jTeam()}`,ph:p=>{const k=jr(p);return k?{t:'أنت '+JN[k],vib:1,s:J[k]||`أنت بالسر مع ${SN[G.ws[k]]}. لا تعلّم أحد، ويجيك كلامك وقت الشهادة.`}:{t:'أنت من الجمهور',s:'صوتك في رأي القاعة، وعينك على القاضي.'}},
+ go({tv:()=>`<p>${G.c[0]}</p><h2>${esc(jClaim())}</h2>${jTeam()}`,ph:p=>{const k=jr(p);const z=p===G.r.D?(G.tr.g?' وبيننا: أنت سويتها فعلاً!':' وبيننا: أنت بريء، والفاعل واحد منهم.'):p===G.tr.x?' وبيننا: أنت الفاعل الحقيقي! خلّ المتهم ياخذها.':'';return k?{t:'أنت '+JN[k],vib:1,s:(J[k]||`أنت بالسر مع ${SN[G.ws[k]]}. لا تعلّم أحد، ويجيك كلامك وقت الشهادة.`)+z}:{t:'أنت من الجمهور',s:'صوتك في رأي القاعة، وعينك على القاضي.'+z}},
   next:[['افتح الجلسة',jOpen],['اخلط الأدوار',jCast],['غيّر الدعوى',START.judge]]})}
 function jOpen(){const c=G.c;G.r.J.jg=(G.r.J.jg||0)+1;
  G.hand=[[...c[3]],[...c[2]]];[['evd',0],['evp',1]].forEach(([k,i])=>{while(G.hand[i].length<3)G.hand[i].push(take(k));G.hand[i]=mix(G.hand[i])});
- G.lim=[2,2];G.ob=[1,1];G.gf=[1,1];G.gift=null;G.took=[];G.sc=[0,0];G.ex=0;G.tw=1;G.gv=0;
- G.st=[{t:'كلمة الادعاء',w:['P','K'],i:1,time:50},{t:'كلمة الدفاع',w:['D','L'],i:0,time:50},{tw:1},...(['W','V'].filter(k=>G.r[k]).map(k=>({t:'الشهادة',w:[k],i:-1,time:30,wit:rnd(COURT.wit[G.ws[k]])}))),{t:'استجواب القاضي',w:['D','P'],i:-1,time:50,ask:mix([...c[4],'احلف إنك ما ضحكت وأنت تسويها','لو رجع الزمن، وش كنت بتسوي؟','اشرحها للمحكمة كأننا أطفال']).slice(0,3)},{t:'آخر كلمة للمتهم',w:['D'],i:0,time:20}];
- snd.drum();go({time:14,quiet:1,end:jStep,tv:()=>`<p>محكمة جلّسة تنادي</p><h1 class="pop">${G.c[0]}</h1><p class="big">${esc(jClaim())}</p>${crew([G.r.P,G.r.D],'')}`,ph:p=>({t:p===G.r.J?'المحكمة لك يا سيدي':'قيام! دخل القاضي',s:js(p)<0?'':'أدلتك السرية بتطلع لك الحين.'}),next:[['ابدؤوا',jStep]]})}
-function jStep(){const s=G.st.shift();if(!s)return jVerd();if(s.tw)return jTwist(jStep);if(!s.w.some(jon))return jStep();s.tip=s.i>=0?rnd(COURT[s.i?'tipp':'tipd']):'';jRun(s,s.time)}
+ G.lim=[2,2];G.ob=[1,1];G.gf=[1,1];G.gift=null;G.took=[];G.sc=[0,0];G.ex=0;G.tw=1;G.gv=0;G.ld=1;
+ G.st=[{pl:1},{t:'كلمة الادعاء',w:['P','K'],i:1,time:50},{t:'كلمة الدفاع',w:['D','L'],i:0,time:50},{tw:1},...(['W','V'].filter(k=>G.r[k]).map(k=>({t:'الشهادة',w:[k],i:-1,time:30,wit:rnd(COURT.wit[G.ws[k]])}))),{t:'استجواب القاضي',w:['D','P'],i:-1,time:50,ask:mix([...c[4],'احلف إنك ما ضحكت وأنت تسويها','لو رجع الزمن، وش كنت بتسوي؟','اشرحها للمحكمة كأننا أطفال']).slice(0,3)},{t:'آخر كلمة للمتهم',w:['D'],i:0,time:20}];
+ snd.drum();go({time:14,quiet:1,end:jStep,tv:()=>`<div class="wp pop"><small>مطلوب للعدالة</small>${crew([G.r.D],'')}<b>${esc(G.r.D.name)}</b><i>الملقّب بـ«${G.nk}»</i></div><h2>${G.c[0]}</h2><p class="big">${esc(jClaim())}</p>`,ph:p=>({t:p===G.r.J?'المحكمة لك يا سيدي':'قيام! دخل القاضي',s:js(p)<0?'':'أدلتك السرية بتطلع لك الحين.'}),next:[['ابدؤوا',jStep]]})}
+function jStep(){const s=G.st.shift();if(!s)return jVerd();if(s.tw)return jTwist(jStep);if(s.pl)return jPlea();if(!s.w.some(jon))return jStep();s.tip=s.i>=0?rnd(COURT[s.i?'tipp':'tipd']):'';jRun(s,s.time)}
+function jPlea(){const D=G.r.D,L=mix(COURT.plea).slice(0,4);if(!D.on)return jStep();const fin=x=>{snd.laugh();go({time:6,quiet:1,end:jStep,tv:()=>`<h2>${pn(D)} يرد على التهمة</h2>${jCard(esc(x),'أقوال المتهم')}`,ph:p=>({t:p===D?'انكتبت في المحضر':'وش هالرد؟'}),next:[['كمّل',jStep]]})};
+ go({time:25,end:()=>fin(rnd(L)),tv:()=>`<h2>${pn(D)}، وش ردك على التهمة؟</h2><p>${esc(jClaim())}</p>${crew([D],'sad')}${CLK}`,ph:p=>p===D?{t:'وش تقول للمحكمة؟',vib:1,input:{ph:'أو اكتب ردك',go:'هذا ردي',max:60},btns:L.map((x,i)=>['v'+i,x,''])}:{t:'المتهم يفكر بعذر…'},
+  on:(p,a,x)=>{if(p!==D)return;x=x.trim();if(a==='text'&&x)fin(x);else if(a[0]==='v'&&L[+a.slice(1)])fin(L[+a.slice(1)])}})}
+// جهاز كشف الكذب: يصدق ثلاث مرات من أربع
+function jLie(b){const D=G.r.D,lie=Math.random()<.75?G.tr.g:1-G.tr.g,w=x=>`<svg class="jw ${x}" viewBox="0 0 300 70" aria-hidden="true"><path d="M0 35h40l8-22 12 46 10-34 8 10h34l8-30 14 58 12-40 8 12h36l8-24 12 46 10-32 8 10h72" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>`;snd.drum();
+ go({time:6,quiet:1,mood:'tense',end:()=>{lie?snd.buzz():snd.ok();go({shake:lie,time:7,quiet:1,end:()=>b(),tv:()=>`<h2>الجهاز يقول عن ${pn(D)}</h2>${w(lie?'l':'t')}<p class="big pop">${lie?'يكذب وهو مبتسم!':'صادق، والجهاز مصدوم!'}</p><p>الجهاز مستعمل، ويغلط أحياناً.</p>`,ph:p=>({t:p===D?lie?'الجهاز ما يحبك':'الجهاز معك':'تصدقون الجهاز؟'}),next:[['كمّل',()=>b()]]})},
+  tv:()=>`<h2>جهاز كشف الكذب!</h2>${crew([D],'sad')}${w('')}<p>${pn(D)}، سويتها ولا لا؟ جاوب بصوت عالي</p>`,ph:p=>({t:p===D?'جاوب ولا ترمش':'ناظروا عيونه…'})})}
 function jRun(s,time){
  const J=G.r.J,sp=p=>s.w.includes(jr(p)),cut=f=>{const left1=left/1000;f(d=>jRun(s,Math.max(6,left1-(d||0))))},lawyer=p=>jr(p)==='L'||jr(p)==='K'||jr(p)==='P'&&!G.r.K;
  go({time,mood:'tense',end:jStep,tv:()=>`<p>${G.c[0]}</p><h2>${s.t}</h2><div class="row">${s.w.filter(k=>G.r[k]).map(k=>`<span class="chip" style="--c:${S.sides[G.r[k].s].c}">${pn(G.r[k])}، ${JN[k]}</span>`).join('')}</div>${s.q?jCard(esc(jt(s.q)),'سؤال القاضي'):''}${CLK}${jBal()}`,
   ph:p=>{const k=jr(p),i=js(p);
-   if(k==='J')return{t:G.gift?`وصلك كرتون تمر من ${G.gift.p.name}!`:s.ask&&!s.q?'اسألهم':'الكلمة عندك',s:G.gift?'تاخذه بالسر ويزيدون لك 50، ولا تفضحه؟ لا توري أحد جوالك.':'',btns:[...(G.gift?[['gt','خذ التمر وخبّه','ok'],['gr','بلّغ عليه قدام الكل','hot']]:[]),...(s.ask?s.ask.map((q,j)=>['q'+j,jt(q),s.q===q?'sel':'']):[]),['gv','اطرق: هدوء!','hot'],['nx','كفاية، اللي بعده','x']]};
+   if(k==='J')return{t:G.gift?`وصلك كرتون تمر من ${G.gift.p.name}!`:s.ask&&!s.q?'اسألهم':'الكلمة عندك',s:G.gift?'تاخذه بالسر ويزيدون لك 50، ولا تفضحه؟ لا توري أحد جوالك.':'',btns:[...(G.gift?[['gt','خذ التمر وخبّه','ok'],['gr','بلّغ عليه قدام الكل','hot']]:[]),...(s.ask&&!G.gift?s.ask.map((q,j)=>['q'+j,jt(q),s.q===q?'sel':'']):[]),...(s.ask&&!G.gift?G.ld&&jon('D')?[['ld','جهاز كشف الكذب على المتهم','ok']]:[]:[['gv','اطرق: هدوء!','hot']]),['nx','كفاية، اللي بعده','x']]};
    if(i>=0){const me=sp(p);return{t:me?'تكلّم الحين!':'استعد للرد',s:me?s.tip&&s.i===i?s.tip:s.q?jt(s.q):'':G.lim[i]?`باقي لكم ${G.lim[i]} من الأدلة المفاجئة.`:'خلصت أدلتكم.',btns:[...(G.lim[i]?G.hand[i].map((x,j)=>['e'+j,'دليل: '+jt(x),'']):[]),...(!me&&G.ob[i]?[['ob','أعترض!','hot']]:[]),...(lawyer(p)&&G.gf[i]&&!G.gift&&J.on?[['gf','كرتون تمر للقاضي، يكلفك 50','x']]:[])]}}
    if(s.wit&&sp(p))return{t:'شهادتك!',vib:1,big:'',s:`قلها بأسلوبك: ${jt(s.wit)}. وأنت بالسر مع ${SN[G.ws[k]]}.`};
    if(k==='H')return{t:'أنت الحاجب',s:G.tw?'فجّرها في الوقت المناسب.':'خلصت مفاجأتك.',btns:[...(G.tw?[['tw','فجّر مفاجأة في القاعة!','hot tall']]:[]),['gv','محكمة! هدوء','x']]};
    return{t:'اسمع زين',s:G.ws[k]===undefined?'رأيك ينحسب قبل الحكم.':'لا تبيّن مع مين أنت.'}},
   on:(p,a)=>{const k=jr(p),i=js(p),n=+a.slice(1);
    if(a==='gv'&&(k==='J'||k==='H')){if(Date.now()-G.gv<6000)return;G.gv=Date.now();snd.drum();return snitch(`🔨 ${JN[k]}: ${rnd(COURT.gavel)}`)}
-   if(k==='J'){if(a==='nx')return jStep();if(a[0]==='q'&&s.ask?.[n]){s.q=s.ask[n];snd.whoosh();return refresh()}
+   if(k==='J'){if(a==='nx')return jStep();if(a==='ld'&&s.ask&&G.ld&&jon('D')){G.ld=0;return cut(jLie)}if(a[0]==='q'&&s.ask?.[n]){s.q=s.ask[n];snd.whoosh();return refresh()}
     if(!G.gift||a!=='gt'&&a!=='gr')return;const g=G.gift;G.gift=null;if(a==='gt'){G.took.push(g);return refresh()}return cut(b=>jSnitch(g,b))}
    if(k==='H'&&a==='tw'&&G.tw){G.tw=0;return cut(b=>jTwist(()=>b(),p))}
    if(i<0)return;
@@ -872,7 +881,11 @@ function jSent(g){const J=G.r.J,T1=G.r[g?'D':'P'],L=mix(COURT.sent).slice(0,4);s
   on:(p,a,x)=>{if(p!==J)return;x=x.trim();if(a==='text'&&x)jEnd(g,x);else if(a[0]==='v'&&L[+a.slice(1)])jEnd(g,L[+a.slice(1)])}})}
 function jEnd(g,x){const J=G.r.J,T1=G.r[g?'D':'P'],W=(g?['P','K']:['D','L']).map(k=>G.r[k]).filter(Boolean),Z=['W','V'].filter(k=>G.r[k]&&G.ws[k]===g).map(k=>G.r[k]);
  W.forEach(p=>{add(p.s,100);p.ok=(p.ok||0)+1});Z.forEach(p=>add(p.s,50));snd.drum();confetti();const l=T(g?'lose':'win');
- go({shake:1,time:25,quiet:1,end:jRate,tv:()=>`<p>باسم محكمة جلّسة، حكمنا على ${pn(T1)}</p>${jCard(esc(x),'منطوق الحكم')}<h2>كسب ${SN[g]}!</h2><div class="row">${W.map(p=>tag(p,100)).join('')}${Z.map(p=>tag(p,50)).join('')}</div>${Z.length?`<p>الشاهد ${Z.map(p=>esc(p.name)).join(' و')} كان معهم بالسر!</p>`:''}<p class="tease">${l}</p>`,ph:p=>p===T1?{t:'حكمك',big:x,vib:1}:W.includes(p)?{t:'كسبتوا القضية!',s:'زاد 100'}:p===J?{t:'رفعت الجلسة',s:'والحين يقيّمونك…'}:{t:'صوّر ولا تنسى'},next:[['قيّموا القاضي',jRate]]})}
+ go({shake:1,time:25,quiet:1,end:()=>jTruth(g),tv:()=>`<p>باسم محكمة جلّسة، حكمنا على ${pn(T1)}</p>${jCard(esc(x),'منطوق الحكم')}<h2>كسب ${SN[g]}!</h2><div class="row">${W.map(p=>tag(p,100)).join('')}${Z.map(p=>tag(p,50)).join('')}</div>${Z.length?`<p>الشاهد ${Z.map(p=>esc(p.name)).join(' و')} كان معهم بالسر!</p>`:''}<p class="tease">${l}</p>`,ph:p=>p===T1?{t:'حكمك',big:x,vib:1}:W.includes(p)?{t:'كسبتوا القضية!',s:'زاد 100'}:p===J?{t:'رفعت الجلسة',s:'والحين يقيّمونك…'}:{t:'صوّر ولا تنسى'},next:[['وش الحقيقة؟',()=>jTruth(g)]]})}
+// الجريدة تكشف الحقيقة: القاضي ياخذ نقاط إذا حكمه صح، وإذا غلط ياخذها اللي أفلت
+function jTruth(g){const t=G.tr,right=g===t.g,J=G.r.J,E=right?J:t.g?G.r.D:t.x;add(E.s,50);right?snd.win():snd.laugh();const o=G.c.own;
+ go({shake:1,time:25,quiet:1,end:jRate,tv:()=>`<div class="np pop"><small>جريدة جلّسة، عدد خاص</small><h2>${right?'العدالة انتصرت!':t.g?'المجرم طلع براءة!':'سجنوا البريء!'}</h2>${crew([t.g?G.r.D:t.x],'')}<p>${esc(jt(t.t).replace('~',()=>t.x?.name||''))}</p>${o&&G.c.by?`<small>الدعوى من تأليف ${esc(G.c.by)}</small>`:''}</div><div class="row">${tag(E,50)}</div><p>${right?'القاضي حكم صح':'أفلت منكم، وهذي مكافأته'}</p>`,
+  ph:p=>p===t.x?{t:right?'انكشفت!':'أفلت منها!',vib:1}:p===G.r.D?{t:right?'العدالة قالت كلمتها':t.g?'أفلت منها!':'مظلوم رسمياً'}:{t:'صوّروا الجريدة'},next:[['قيّموا القاضي',jRate]]})}
 function jRate(){const J=G.r.J,v=new Map(),V=()=>online().filter(p=>p!==J),bad=G.took.length>0,nx=[['قضية ثانية',START.judge],['النتيجة',over]];
  const end=()=>{const vs=[...v].filter(([id])=>!G.took.some(x=>x.p.id===id)),R=vs.filter(([,x])=>x===(bad?'d':'c')).map(([id])=>byId(id)).filter(Boolean),got=bad&&R.length*2>=vs.length&&vs.length>0,n=bad?got?-100:0:100;// نقاط الرشوة ما تتحرك إلا هنا عشان ما تنكشف قبل التصويت
   G.took.forEach(x=>{add(x.p.s,-50);add(J.s,50)});R.forEach(p=>add(p.s,50));if(n)add(J.s,n);bad&&!got?snd.laugh():n>0?snd.win():snd.buzz();
