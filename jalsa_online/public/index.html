@@ -1,40 +1,42 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جلّسة: ألعاب الجمعات</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1b080a"><meta name="description" content="10 ألعاب جماعية للجمعات، على الشاشة أو من جوالاتكم، وبدون تحميل.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#a81c26"><meta name="description" content="18 لعبة جماعية للجمعات، على الشاشة أو من جوالاتكم، وبدون تحميل.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#1b080a;--sf:#2b1114;--ln:#ffffff1c;--ink:#210a0c;--cream:#fff4e3;--mut:#d3b9ac;--teal:#5fe0cf;--gold:#ffcb45}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100dvh;background:var(--bg);color:var(--cream);font:17px/1.6 "Readex Pro",Tahoma,sans-serif;display:flex;flex-direction:column}
-.sadu{height:14px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect width='28' height='14' fill='%23a81c26'/%3E%3Cpath d='M14 2 20 7 14 12 8 7z' fill='%23fff4e3'/%3E%3Cpath d='M0 3 5 7 0 11zM28 3 23 7 28 11z' fill='%23ffcb45'/%3E%3C/svg%3E") center/28px 14px repeat-x}
-main{flex:1;width:min(980px,100%);margin:0 auto;padding:clamp(20px,4vh,48px) 20px 28px;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.4vh,34px)}
-header{text-align:center}.logo{font:400 clamp(58px,9vw,92px)/1 Lalezar,Tahoma,sans-serif;margin:0;color:var(--cream)}
-h2{font-size:clamp(23px,3vw,32px);font-weight:700;line-height:1.35;margin:10px 0 0}header p{margin:4px 0 0;color:var(--mut)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.pick button{font:inherit;color:var(--ink);border:0;border-radius:24px;padding:26px;cursor:pointer;text-align:start;display:grid;gap:4px;align-content:end;transition:transform .16s}
-.pick svg{width:100%;height:clamp(120px,24vh,210px);margin-bottom:14px}
-.pick b{font-size:25px;font-weight:700;line-height:1.3}.pick span{font-weight:500}
+:root{color-scheme:dark;--red:#a81c26;--deep:#7d1019;--ink:#210a0c;--cream:#fff4e3;--teal:#5fe0cf;--gold:#ffcb45}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--red);color:var(--cream);font:17px/1.6 "Readex Pro",Tahoma,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+.sadu{height:26px;flex:none;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='34'%3E%3Cpath d='M0 3h68M0 31h68' stroke='%23fff4e3' stroke-width='2'/%3E%3Cpath d='M34 6 48 17 34 28 20 17z' fill='%23fff4e3'/%3E%3Cpath d='M34 11 41 17 34 23 27 17z' fill='%23a81c26'/%3E%3Cpath d='M0 7 12 17 0 27zM68 7 56 17 68 27z' fill='%23e2572b'/%3E%3C/svg%3E") center/52px 26px repeat-x}
+main{flex:1;width:min(1120px,100%);margin:0 auto;padding:clamp(20px,4vh,52px) 24px 20px;display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(20px,4.5vw,72px);align-items:center;align-content:center}
+.hero svg{width:min(400px,88%);display:block;margin-bottom:8px}
+h1{font:400 clamp(84px,11.5vw,156px)/.9 Lalezar,Tahoma,sans-serif;margin:0}
+.hero p{margin:12px 0 0;font-size:clamp(17px,1.7vw,21px);max-width:24em}
+.do{display:grid;gap:16px}h2{font:400 clamp(28px,3vw,38px)/1.2 Lalezar,Tahoma,sans-serif;margin:0}
+.pick{font:inherit;color:var(--ink);border:0;border-radius:26px;padding:18px 22px;cursor:pointer;text-align:start;display:grid;grid-template-columns:1fr 128px;align-items:center;gap:0 18px;min-height:142px;box-shadow:0 7px 0 #0000004d;transition:transform .12s,box-shadow .12s}
+.pick svg{width:100%;grid-row:1/3;grid-column:2}.pick b{font:400 32px/1.15 Lalezar,Tahoma,sans-serif;align-self:end}.pick span{align-self:start;font-weight:500;line-height:1.5}
 .scr{background:var(--gold)}.pho{background:var(--teal)}
-.pick button:hover{transform:translateY(-4px)}.pick button:active{transform:none}.pick button:disabled{opacity:.55;transform:none}
-form{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:14px 20px}
-form label{font-weight:600;margin-inline-end:auto}
-input{font:600 20px "Readex Pro",Tahoma,sans-serif;width:170px;min-height:50px;border:1px solid #ffffff40;border-radius:12px;background:#140506;color:var(--cream);text-align:center;letter-spacing:.16em}input::placeholder{letter-spacing:0;font-weight:400;font-size:16px;color:var(--mut)}
-form button{font:600 17px "Readex Pro",Tahoma,sans-serif;min-height:50px;border-radius:12px;padding:0 24px;border:0;background:var(--cream);color:var(--ink);cursor:pointer}
-form .alt{background:none;color:var(--cream);border:1px solid #ffffff59}
-#e{margin:0;text-align:center;font-weight:600;color:#ffb3a6}#e:empty{display:none}
+.pick:active{transform:translateY(6px);box-shadow:0 1px 0 #0000004d}.pick:disabled{opacity:.6}
+form{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--deep);border-radius:26px;padding:16px 20px 18px}
+label{font-weight:600;width:100%}
+input{flex:1 1 130px;font:600 21px "Readex Pro",Tahoma,sans-serif;min-height:54px;border:0;border-radius:16px;background:var(--cream);color:var(--ink);text-align:center;letter-spacing:.16em}input::placeholder{letter-spacing:0;font-weight:400;font-size:16px;color:#6d3b37}
+form button{font:600 17px "Readex Pro",Tahoma,sans-serif;min-height:54px;border-radius:16px;padding:0 22px;border:0;background:var(--ink);color:var(--cream);cursor:pointer}form .alt{background:#ffffff26}
+#e{margin:0;font-weight:600;background:var(--ink);border-radius:14px;padding:10px 16px}#e:empty{display:none}
+footer{text-align:center;padding:4px 16px 16px}footer a{color:var(--cream);font-size:14px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(max-width:760px){.pick{grid-template-columns:1fr;gap:14px}.pick button{grid-template-columns:104px 1fr;column-gap:18px;align-content:center;padding:20px;min-height:136px}.pick svg{height:92px;margin:0;grid-row:1/3;align-self:center}.pick b{align-self:end;font-size:22px}.pick span{align-self:start;font-size:15px;line-height:1.5}
- form{flex-wrap:wrap;padding:16px}form label{width:100%}input{flex:1;width:0}form .alt{display:none}}
-@media(prefers-reduced-motion:reduce){.pick button{transition:none}}
+@media(prefers-reduced-motion:no-preference){.bob{animation:bob 1.6s ease-in-out infinite alternate}.two{animation-delay:-.8s}@keyframes bob{to{transform:translateY(-10px)}}}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:22px;padding:18px 18px 12px;align-content:start}
+ .hero{display:grid;grid-template-columns:1fr 46%;align-items:center;column-gap:8px}.hero svg{grid-column:2;grid-row:1;width:100%;margin:0}h1{grid-row:1;font-size:clamp(66px,21vw,92px)}.hero p{grid-column:1/-1;margin-top:8px}
+ .pick{grid-template-columns:1fr 94px;padding:16px 18px;min-height:118px}.pick b{font-size:27px}.pick span{font-size:15px}form .alt{display:none}}
 </style></head><body><div class="sadu"></div>
-<main><header><h1 class="logo">جلّسة</h1><h2>وين بتلعبون؟</h2><p>10 ألعاب، من 2 إلى 12 لاعب، وبدون تحميل</p></header>
-<div class="pick">
-<button class="scr" data-s="1"><svg viewBox="0 0 240 150" aria-hidden="true"><rect x="22" y="8" width="196" height="112" rx="12" fill="#210a0c"/><rect x="32" y="18" width="176" height="92" rx="5" fill="#a81c26"/><path d="M84 142h72M120 120v22" stroke="#210a0c" stroke-width="10" stroke-linecap="round"/><g fill="#fff4e3"><rect x="48" y="58" width="40" height="40" rx="6"/><rect x="100" y="58" width="40" height="40" rx="6"/><rect x="152" y="58" width="40" height="40" rx="6"/><rect x="78" y="32" width="84" height="12" rx="6"/></g><circle cx="68" cy="78" r="10" fill="#ff5a45"/><path d="M120 67l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#eda41f"/><path d="M172 68v10l6 5" stroke="#0a7d74" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>على الشاشة</b><span>اللعبة على التلفزيون أو اللابتوب، والجوالات أزرار</span></button>
-<button class="pho" data-s="0"><svg viewBox="0 0 240 150" aria-hidden="true"><g transform="rotate(-9 66 82)"><rect x="34" y="24" width="64" height="112" rx="12" fill="#210a0c"/><rect x="40" y="32" width="52" height="96" rx="6" fill="#ffcb45"/><rect x="47" y="96" width="38" height="10" rx="5" fill="#210a0c"/><rect x="47" y="111" width="38" height="10" rx="5" fill="#210a0c"/></g><g transform="rotate(9 174 82)"><rect x="142" y="24" width="64" height="112" rx="12" fill="#210a0c"/><rect x="148" y="32" width="52" height="96" rx="6" fill="#ff8fa3"/><path d="M160 58q14-14 28 0M160 70h28" stroke="#210a0c" stroke-width="6" fill="none" stroke-linecap="round"/></g><rect x="84" y="8" width="72" height="130" rx="14" fill="#210a0c"/><rect x="91" y="17" width="58" height="112" rx="7" fill="#fff4e3"/><circle cx="120" cy="80" r="21" fill="#c9372b"/><circle cx="120" cy="76" r="21" fill="#ff5a45"/><rect x="101" y="30" width="38" height="10" rx="5" fill="#210a0c"/></svg><b>من الجوالات</b><span>كل شي في جوال كل لاعب، وين ما كنتم</span></button>
-</div>
+<main><section class="hero"><svg viewBox="0 20 480 280" aria-hidden="true"><ellipse cx="240" cy="280" rx="226" ry="16" fill="#0003"/><g class="bob"><path d="M205 128c52-6 58 92-4 96" fill="none" stroke="#1d8d83" stroke-width="16"/><path d="M96 134C66 120 52 92 22 84c8 34 22 80 72 96z" fill="#3cc3b3"/><path d="M98 112h104c-8 34 26 62 26 106 0 34-24 50-78 50s-78-16-78-50c0-44 34-72 26-106z" fill="#5fe0cf"/><path d="M176 112h26c-8 34 26 62 26 106 0 34-24 50-78 50 60-14 52-90 26-156z" fill="#3cc3b3"/><path d="M92 112q58-62 116 0z" fill="#3cc3b3"/><path d="M150 82V54" stroke="#1d8d83" stroke-width="9"/><circle cx="150" cy="48" r="12" fill="#fff4e3"/><path d="M78 236h144" stroke="#fff4e3" stroke-width="7" stroke-dasharray="14 9"/><g transform="translate(146 172)"><ellipse cx="-17" rx="8" ry="11" fill="#fff"/><ellipse cx="17" rx="8" ry="11" fill="#fff"/><circle cx="-15" cy="2" r="5" fill="#210a0c"/><circle cx="19" cy="2" r="5" fill="#210a0c"/><path d="M-13 18q15 18 28 0z" fill="#210a0c"/></g></g><g class="bob two"><path d="M352 118q-14-18 0-34t0-34M392 118q-14-18 0-34t0-34" fill="none" stroke="#fff4e3" stroke-width="7" stroke-linecap="round"/><path d="M296 146h152c0 74-26 122-76 122s-76-48-76-122z" fill="#ffcb45"/><path d="M414 146h34c0 74-26 122-76 122 34-22 44-74 42-122z" fill="#eda41f"/><ellipse cx="372" cy="146" rx="76" ry="17" fill="#fff4e3"/><ellipse cx="372" cy="148" rx="62" ry="11" fill="#6b3a17"/><path d="M320 238h104" stroke="#a81c26" stroke-width="7" stroke-dasharray="14 9"/><g transform="translate(370 192)"><ellipse cx="-17" rx="8" ry="11" fill="#fff"/><ellipse cx="17" rx="8" ry="11" fill="#fff"/><circle cx="-15" cy="2" r="5" fill="#210a0c"/><circle cx="19" cy="2" r="5" fill="#210a0c"/><path d="M-13 18q15 18 28 0z" fill="#210a0c"/></g></g></svg>
+<h1>جلّسة</h1><p>18 لعبة لكم ولربعكم، من 2 إلى 12 لاعب. بدون تحميل، وبدون رحمة للخسران.</p></section>
+<section class="do"><h2>وين بتلعبون؟</h2>
+<button class="pick scr" data-s="1"><b>على الشاشة</b><span>التلفزيون أو اللابتوب يعرض، والجوالات أزرار</span><svg viewBox="0 0 240 150" aria-hidden="true"><rect x="22" y="8" width="196" height="112" rx="12" fill="#210a0c"/><rect x="32" y="18" width="176" height="92" rx="5" fill="#a81c26"/><path d="M84 142h72M120 120v22" stroke="#210a0c" stroke-width="10" stroke-linecap="round"/><g fill="#fff4e3"><rect x="48" y="58" width="40" height="40" rx="6"/><rect x="100" y="58" width="40" height="40" rx="6"/><rect x="152" y="58" width="40" height="40" rx="6"/><rect x="78" y="32" width="84" height="12" rx="6"/></g><circle cx="68" cy="78" r="10" fill="#ff5a45"/><path d="M120 67l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#eda41f"/><path d="M172 68v10l6 5" stroke="#0a7d74" stroke-width="5" fill="none" stroke-linecap="round"/></svg></button>
+<button class="pick pho" data-s="0"><b>من الجوالات</b><span>كل شي في جوال كل لاعب، وين ما كنتم</span><svg viewBox="0 0 240 150" aria-hidden="true"><g transform="rotate(-9 66 82)"><rect x="34" y="24" width="64" height="112" rx="12" fill="#210a0c"/><rect x="40" y="32" width="52" height="96" rx="6" fill="#ffcb45"/><rect x="47" y="96" width="38" height="10" rx="5" fill="#210a0c"/><rect x="47" y="111" width="38" height="10" rx="5" fill="#210a0c"/></g><g transform="rotate(9 174 82)"><rect x="142" y="24" width="64" height="112" rx="12" fill="#210a0c"/><rect x="148" y="32" width="52" height="96" rx="6" fill="#ff8fa3"/><path d="M160 58q14-14 28 0M160 70h28" stroke="#210a0c" stroke-width="6" fill="none" stroke-linecap="round"/></g><rect x="84" y="8" width="72" height="130" rx="14" fill="#210a0c"/><rect x="91" y="17" width="58" height="112" rx="7" fill="#fff4e3"/><circle cx="120" cy="80" r="21" fill="#c9372b"/><circle cx="120" cy="76" r="21" fill="#ff5a45"/><rect x="101" y="30" width="38" height="10" rx="5" fill="#210a0c"/></svg></button>
 <form><label for="c">عندك رمز جلسة؟</label><input id="c" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6 أرقام"><button value="p">ادخل كلاعب</button><button class="alt" value="tv">اعرضها هنا</button></form>
-<p id="e" role="alert"></p><p style="margin:0;text-align:center"><a href="/credits" style="color:#d3b9ac;font-size:14px">مصادر الصور</a></p></main>
+<p id="e" role="alert"></p></section></main>
+<footer><a href="/credits">مصادر الصور</a></footer>
 <script>
 const err=t=>document.getElementById('e').textContent=t,wide=()=>innerWidth>760,B=[...document.querySelectorAll('[data-s]')];
 B.forEach(b=>b.onclick=async()=>{B.forEach(x=>x.disabled=true);err('');
