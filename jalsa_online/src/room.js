@@ -711,7 +711,7 @@ Object.assign(C,M);
 // مع لاعبين كثير نخفي شريط النقاط عشان الشاشة تكفي
 const st=()=>S.screen&&S.sides.length>6?'':strip();
 GAMES.push(
- ['tf','صح ولا غلط','تطلع معلومة: صح ولا غلط؟ الكل يجاوب بنفس الوقت. واثق؟ احلف عليها: الصح 200 والغلط ناقص 100.','تصدّق كل شي؟'],
+ ['tf','صح ولا غلط','تطلع معلومة: صح ولا غلط؟ الكل يجاوب بنفس الوقت، وكل جواب صح عليه 100.','تصدّق كل شي؟'],
  ['num','فوق ولا تحت','يطلع رقم ممكن يكون مضبوط وممكن غلط. الصحيح أعلى ولا أقل؟ عليها 100، وإذا قلتوا مضبوط وطلع مضبوط 200.','الرقم أعلى ولا أقل؟'],
  ['coin','وزّع فلوسك','معكم 10 عملات لكل سؤال، وزّعوها على الأجوبة. كل عملة على الجواب الصح بـ20 نقطة، والباقي يطير.','واثق ولا توزّع؟'],
  ['bid','ورطة','اثنين يتزايدون: كم تقدرون تعدّون؟ واللي يقول «روح أنت» يورّط الثاني. اللي ينجح ياخذ 200، وإذا فشل تروح لخصمه.','زايد وورّط'],
@@ -744,8 +744,8 @@ const rounds=(of,f)=>{G.n=0;G.nx=()=>{if(!enough())return;if(G.n===of)return ove
 // بعض الجولات من مولّد الأسئلة عشان ما يخلص المحتوى
 const NUMC=['السعودية','تاريخ','تقنية','اختراعات وعلماء','فضاء','أفلام وأنمي','ألعاب فيديو'],pickG=(cs,f)=>{for(let i=0;i<30;i++){const q=made(rnd(cs),rnd([0,1,2]));if(q&&!q.sel&&f(q))return q}return null};
 const tfNew=()=>{const q=pickG(['عواصم','علوم','سيارات','أكل','كورة','رياضة','ثقافة عامة'],()=>1);if(!q)return take('tf');const y=rnd([0,1]);return[`<br>الجواب: `,y,'الجواب '+esc(q[1])]};
-START.tf=()=>rounds(8,(n,of)=>{const [t,y,why]=n%3?take('tf'):tfNew();each({n,of,time:20,cols:2,head:`<p class="big pop">${t}</p>`,btns:()=>[['y','صح','ok'],['n','غلط','hot'],['Y','والله صح','ok'],['N','والله غلط','hot']],
- val:a=>{const sure=a===a.toUpperCase(),ok=(a.toLowerCase()==='y')===!!y;return ok?sure?200:100:sure?-100:0},show:()=>`<p>${t}</p><h2>${y?'صح!':'غلط!'}</h2><p class="big">${why}</p>`})});
+START.tf=()=>rounds(8,(n,of)=>{const [t,y,why]=n%3?take('tf'):tfNew();each({n,of,time:20,cols:2,head:`<p class="big pop">${t}</p>`,btns:()=>[['y','صح','ok'],['n','غلط','hot']],
+ val:a=>(a==='y')===!!y?100:0,show:()=>`<p>${t}</p><h2>${y?'المعلومة صح':'المعلومة غلط'}</h2><p class="big">${why}</p>`})});
 START.num=()=>rounds(6,(n,of)=>{const g=n%2?null:pickG(NUMC,q=>/^\d+$/.test(q[1])),[t,v,st]=g?[g[0],+g[1],rnd([3,5,8])]:take('num'),r=Math.random();let x=v;if(r>.33){const d=st*(1+Math.floor(Math.random()*2));x=v+(r>.66?d:-d);if(x<=0||v>1500&&v<=2025&&x>2025)x=v+(x<=0?d:-Math.abs(d))}
  const k=x===v?'e':v>x?'u':'d';each({n,of,time:25,head:`<p class="big pop">${t}</p><h1 class="pop" dir="ltr">${x}</h1>`,btns:()=>[['u','الصحيح أعلى','ok'],['e','مضبوط','sel'],['d','الصحيح أقل','hot']],val:a=>a===k?k==='e'?200:100:0,show:()=>`<p>${t}</p><p>عرضنا ${x}</p><h1 class="pop" dir="ltr">${v}</h1>`})});
 
