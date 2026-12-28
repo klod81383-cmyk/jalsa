@@ -77,7 +77,7 @@ body[data-g]:not([data-g=""]){--app:var(--bg2)}
 .x0{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='13.5' cy='17' rx='4.6' ry='6'/%3E%3Cellipse cx='26.5' cy='17' rx='4.6' ry='6'/%3E%3C/g%3E%3Cg fill='%23210a0c'%3E%3Ccircle cx='14.5' cy='18' r='2.8'/%3E%3Ccircle cx='27.5' cy='18' r='2.8'/%3E%3Cpath d='M12 26q8 10 16 0z'/%3E%3C/g%3E%3C/svg%3E") center/100% no-repeat var(--c)}
 #top>span:first-child::before{display:none}.ros li .av{width:28px;height:28px;margin:0}#ab{border:0;padding:0;background:none;cursor:pointer;line-height:0;border-radius:50%}#ab[hidden]{display:none}#ab .av{width:42px;height:42px;margin:0}
 /* اختيار الشخصية */
-.who{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.who .av{width:78px;height:78px;margin:0;box-shadow:0 4px 0 #0000003d}.pk{display:grid;gap:8px;text-align:start}.pk h3{margin:4px 0 0;font-size:14px;font-weight:600}
+.who{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.who .av{width:78px;height:78px;margin:0;box-shadow:0 4px 0 #0000003d}.sx{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-weight:600}.sx button{min-height:44px;margin:0;font-size:16px;opacity:.6}.sx button.on{opacity:1;outline:3px solid #ffcb45}.pk{display:grid;gap:8px;text-align:start}.pk h3{margin:4px 0 0;font-size:14px;font-weight:600}
 .pk>div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.pk>div+h3+div{grid-template-columns:repeat(4,1fr);justify-items:center}.pk>div+h3+div button{width:48px}main .pk button,.sheet .pk button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;box-sizing:border-box;min-height:0;padding:0;box-shadow:none}.pk .av{display:block;width:100%;height:100%;margin:0;background:#ffffff24}.pk .on .av{background:var(--c);box-shadow:0 0 0 3px #fff4e3}
 main .pk button:focus-visible,.sheet .pk button:focus-visible{outline:3px solid #fff}#ap .big{display:grid;justify-items:center}#ap .big .av{width:120px;height:120px;margin:0}
 /* التفاعلات */
@@ -124,19 +124,19 @@ main .cards .tile>.sel{box-shadow:inset 0 0 0 5px #ffcb45,0 5px 0 #00000047}#ix{
 .tight main #buzz{width:min(48vw,25vh);height:min(48vw,25vh);margin:8px auto 14px;font-size:38px;box-shadow:0 9px 0 #8e130c,0 0 0 9px #4a1216}.tight #bt{padding:8px 14px calc(6px + env(safe-area-inset-bottom))}.tight #rx button{min-height:38px}#tv{padding:12px 14px 14px}
 #tl .pr{display:grid;gap:6px;background:#0000002e;border-radius:14px;padding:8px}#tl .ac{display:flex;gap:8px}#tl .ac button{flex:1;min-height:40px;font-size:14px;padding:4px 8px;background:#ffffff1f;color:#fff4e3;box-shadow:none}#tl i{border:2px solid #0003}
 </style></head><body>
-<div id="top"><span><button id="ab" hidden aria-label="غيّر شخصيتك"></button><span id="who"><span id="me">جلّسة</span><span id="sb"></span></span></span><span id="tb"><button id="cb" hidden aria-label="شات الفريق">الشات<b id="cn" hidden></b></button><button id="lb" hidden>تحكم</button><span id="pt" dir="ltr"></span></span></div>
+<div id="top"><span><button id="ab" hidden aria-label="تغيير الشخصية"></button><span id="who"><span id="me">جلّسة</span><span id="sb"></span></span></span><span id="tb"><button id="cb" hidden aria-label="شات الفريق">الشات<b id="cn" hidden></b></button><button id="lb" hidden>تحكم</button><span id="pt" dir="ltr"></span></span></div>
 <div id="pg" class="off"><i></i></div>
 <div id="toast" role="status" hidden></div>
 <div id="nt" role="status" hidden></div>
-<div id="pz" hidden><h1>اللعبة موقفة</h1><p id="pzt"></p><button id="pzb" hidden>كمّل اللعب</button></div>
-<div id="lp" class="sheet" hidden><div role="dialog" aria-label="تحكم الليدر"><h2>تحكم الليدر</h2><button id="tb2">اللاعبين والفرق والأسماء</button><button data-ctl="pause">وقّف اللعبة مؤقتاً</button><button data-ctl="again" data-sure="1">أعد اللعبة من أولها</button><button data-ctl="menu" data-sure="1">ارجع لقائمة الألعاب</button><button data-ctl="home" data-sure="1">الرئيسية</button><p id="ln">إذا طلعت من لعبة ما كملت، نقاطها ما تنحسب.</p><button class="x" data-close>سكّر</button></div></div>
+<div id="pz" hidden><h1>اللعبة موقفة</h1><p id="pzt"></p><button id="pzb" hidden data-f="كمّلي اللعب">كمّل اللعب</button></div>
+<div id="lp" class="sheet" hidden><div role="dialog" aria-label="تحكم الليدر"><h2>تحكم الليدر</h2><button id="tb2">اللاعبين والفرق والأسماء</button><button data-ctl="pause" data-f="وقّفي اللعبة مؤقتاً">وقّف اللعبة مؤقتاً</button><button data-ctl="again" data-sure="1" data-f="أعيدي اللعبة من أولها">أعد اللعبة من أولها</button><button data-ctl="menu" data-sure="1" data-f="ارجعي لقائمة الألعاب">ارجع لقائمة الألعاب</button><button data-ctl="home" data-sure="1">الرئيسية</button><p id="ln">إذا طلعت من لعبة ما كملت، نقاطها ما تنحسب.</p><button class="x" data-close data-f="سكّري">سكّر</button></div></div>
 <div id="tp" class="sheet" hidden><div role="dialog" aria-label="اللاعبين والفرق والأسماء"><h2>اللاعبين والفرق والأسماء</h2><div id="tl"></div><p id="tn">النقل والأسماء تتغيّر على طول. في «الشفرة» بس النقل يصير بعد ما تخلص.</p><button class="x" data-close>تم</button></div></div>
-<div id="cp" class="sheet" hidden><div role="dialog" aria-label="شات الفريق"><header><h2 id="ct">الشات</h2><button class="x" data-close>سكّر</button></header><div id="cl"></div><p id="cx" hidden></p><form id="cf"><input id="ci" maxlength="120" placeholder="اكتب لفريقك" aria-label="اكتب لفريقك" autocomplete="off"><button>أرسل</button></form></div></div>
+<div id="cp" class="sheet" hidden><div role="dialog" aria-label="شات الفريق"><header><h2 id="ct">الشات</h2><button class="x" data-close data-f="سكّري">سكّر</button></header><div id="cl"></div><p id="cx" hidden></p><form id="cf"><input id="ci" maxlength="120" placeholder="رسالة لفريقك" aria-label="رسالة لفريقك" autocomplete="off"><button>إرسال</button></form></div></div>
 <div id="ap" class="sheet" hidden><div role="dialog" aria-label="شخصيتك"><h2>شخصيتك</h2><div id="apb"></div><button data-close>تم</button></div></div>
 <div id="ip" class="sheet" hidden><div role="dialog" aria-labelledby="it"><h2 id="it"></h2><p id="ix"></p><button data-close>فهمت</button></div></div>
 <section id="tv" hidden></section>
 <main id="m"><p>نوصّلك بالجلسة…</p></main>
-<div id="bt"><div id="rx" hidden><button aria-label="ضحكة">😂</button><button aria-label="تصفيق">👏</button><button aria-label="طماطم">🍅</button><button aria-label="كفو">كفو</button></div><div id="f"></div></div><div id="off" hidden><h1 id="ot">انقطع الاتصال</h1><p id="op">تأكد من النت. بنرجّعك لحالنا.</p><button id="here" hidden style="margin-top:16px;min-height:56px;font:inherit;border:0;border-radius:14px;background:#fff4e3;color:#210a0c">العب من هنا</button></div>
+<div id="bt"><div id="rx" hidden><button aria-label="ضحكة">😂</button><button aria-label="تصفيق">👏</button><button aria-label="طماطم">🍅</button><button aria-label="كفو">كفو</button></div><div id="f"></div></div><div id="off" hidden><h1 id="ot">انقطع الاتصال</h1><p id="op">النت ضعيف؟ بنرجّعك لحالنا.</p><button id="here" hidden style="margin-top:16px;min-height:56px;font:inherit;border:0;border-radius:14px;background:#fff4e3;color:#210a0c">نلعب من هنا</button></div>
 <script src="/av.js"></script><script src="/sfx.js"></script><script src="/net.js"></script>
 <script>
 {
@@ -165,17 +165,17 @@ $('cf').onsubmit=e=>{e.preventDefault();const x=$('ci').value.trim();if(!x)retur
 const calm=()=>document.querySelectorAll('[data-sure]').forEach(b=>{if(b.dataset.t){b.textContent=b.dataset.t;delete b.dataset.t}});
 $('lb').onclick=()=>{calm();$('lp').hidden=false};$('pzb').onclick=()=>send({ctl:'pause'});
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===s||b?.hasAttribute('data-close'))return s.hidden=true;if(!b?.dataset.ctl)return;
- if(b.dataset.sure&&!b.dataset.t){calm();b.dataset.t=b.textContent;b.textContent='متأكد؟ اضغط مرة ثانية';return}
+ if(b.dataset.sure&&!b.dataset.t){calm();b.dataset.t=b.textContent;b.textContent='أكيد؟ ضغطة ثانية';return}
  send({ctl:b.dataset.ctl});calm();s.hidden=true}));
 // الفرق والأسماء: ما نعيد الرسم والليدر يكتب
 let tmS='';
 function teams(){if($('tp').hidden||!V.tm)return;const c=JSON.stringify([V.tm,V.run]);if(c===tmS||$('tl').contains(document.activeElement))return;tmS=c;const T=V.tm;$('tn').hidden=!V.run;
  const inp=(v,l,o)=>{const i=el('input');i.value=v;i.maxLength=14;i.setAttribute('aria-label',l);i.autocomplete='off';i.enterKeyHint='done';i.onkeydown=e=>{if(e.key==='Enter')i.blur()};i.onchange=()=>{const x=i.value.trim();x?send({ctl:'ren',x,...o}):i.value=v};return i};
  const dot=k=>{const d=el('i');d.style.background=k||'#fff4e3';return d};
- $('tl').replaceChildren(...(T.s.length?[el('h3','','أسماء الفرق'),...T.s.map(([n,k],s)=>{const l=el('label');l.append(dot(k),inp(n,'اسم الفريق',{s}));return l})]:[]),el('h3','','اللاعبين'),...T.p.map(([p,n,s,on,to,me])=>{const l=el('label',on?'':'off');l.append(dot(T.s[s]?.[1]),inp(n,'اسم اللاعب',{p}));if(T.s.length){const q=el('select');q.setAttribute('aria-label','فريق '+n);T.s.forEach(([t],j)=>{const x=el('option','',t+(to===j?' (بعد اللعبة)':''));x.value=j;q.append(x)});q.value=to<0?s:to;q.onchange=()=>{send({ctl:'move',p,s:+q.value});q.blur()};l.append(q)}
-  const d=el('div','pr'),ac=el('div','ac'),bt=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=()=>{b.blur();f(b)};return b};d.append(l);
-  if(me)return d;if(on)ac.append(bt('سلّمه القيادة',()=>send({ctl:'give',p})));
-  ac.append(bt('إخراج',b=>{if(b.dataset.y)return send({ctl:'out',p});b.dataset.y=1;b.textContent='متأكد؟';setTimeout(()=>{delete b.dataset.y;b.textContent='إخراج'},3000)}));d.append(ac);return d}),
+ $('tl').replaceChildren(...(T.s.length?[el('h3','','أسماء الفرق'),...T.s.map(([n,k],s)=>{const l=el('label');l.append(dot(k),inp(n,'اسم الفريق',{s}));return l})]:[]),el('h3','','اللاعبين'),...T.p.map(([p,n,s,on,to,me,fm])=>{const l=el('label',on?'':'off');l.append(dot(T.s[s]?.[1]),inp(n,'اسم اللاعب',{p}));if(T.s.length){const q=el('select');q.setAttribute('aria-label','فريق '+n);T.s.forEach(([t],j)=>{const x=el('option','',t+(to===j?' (بعد اللعبة)':''));x.value=j;q.append(x)});q.value=to<0?s:to;q.onchange=()=>{send({ctl:'move',p,s:+q.value});q.blur()};l.append(q)}
+  const d=el('div','pr'),ac=el('div','ac'),bt=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=()=>{b.blur();f(b)};return b};d.append(l);ac.append(bt(fm?'مؤنث':'مذكر',()=>send({ctl:'sex',p})));ac.lastChild.setAttribute('aria-label','مخاطبة '+n+': '+(fm?'مؤنث':'مذكر')+'، والضغط يبدّلها');
+  if(me){d.append(ac);return d}if(on)ac.append(bt('تسليم القيادة',()=>send({ctl:'give',p})));
+  ac.append(bt('إخراج',b=>{if(b.dataset.y)return send({ctl:'out',p});b.dataset.y=1;b.textContent='أكيد؟';setTimeout(()=>{delete b.dataset.y;b.textContent='إخراج'},3000)}));d.append(ac);return d}),
   ...(T.s.length&&!V.run?[(()=>{const b=el('button','','اخلط اللاعبين عشوائي');b.type='button';b.onclick=()=>{b.blur();send({ctl:'mix'})};return b})()]:[]))}
 $('tl').addEventListener('focusout',()=>setTimeout(teams,250));
 const openTeams=()=>{$('lp').hidden=true;$('tp').hidden=false;tmS='';teams()};$('tb2').onclick=e=>{e.stopPropagation();openTeams()};
@@ -185,6 +185,10 @@ function picker(big,onPick){const d=el('div','pk'),draw=()=>{const [c,a]=mine.sp
   const row=(L,mk,cur)=>{const g=el('div');L.forEach(([n],i)=>{const b=el('button',String(i)===cur?'on':'');b.type='button';b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(i)===cur);b.append(AV.el(mk(i)));b.onclick=()=>{mine=mk(i);set('av',mine);navigator.vibrate?.(15);draw();onPick?.(mine)};g.append(b)});return g};
   d.replaceChildren(el('h3','','الشخصية'),row(AV.C,i=>i+'.'+a,c),el('h3','','الإضافة'),row(AV.A,i=>c+'.'+i,a))};draw();return d}
 const info=(t,x)=>{$('it').textContent=t;$('ix').textContent=x;$('ip').hidden=false};
+// مذكر أو مؤنث: نخمّن من الاسم لين يختار بنفسه
+let guess=()=>0,sex=/^[01]$/.test(get('sex')||'')?+get('sex'):null;import('/names.js').then(m=>{guess=m.female;document.querySelector('.sx')?.draw()}).catch(()=>{});
+function sexPick(i,go){const d=el('div','sx');d.setAttribute('role','group');d.setAttribute('aria-label','طريقة المخاطبة');const B=['مذكر','مؤنث'].map((t,k)=>{const b=el('button','',t);b.type='button';b.onclick=()=>{sex=k;set('sex',k);d.draw()};return b});d.append(el('span','','نخاطبك'),...B);
+ d.draw=()=>{const f=sex??guess(i.value);B.forEach((b,k)=>{b.className=k===f?'on':'';b.setAttribute('aria-pressed',k===f)});go.textContent=f?'ادخلي الجلسة':'ادخل الجلسة'};i.addEventListener('input',()=>{if(i.value.trim()!==(get('name')||'')&&sex!==null&&!d.t){sex=null;set('sex','')}d.draw()});B.forEach(b=>b.addEventListener('click',()=>d.t=1));d.draw();return d}
 // رقم عشوائي للجهاز، عشان نعرف إذا سبق له لعب
 const dev=()=>{let d=get('dev');if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');set('dev',d)}return d};
 function openAv(){const big=el('div','big');if(V.av)mine=V.av;$('apb').replaceChildren(big,picker(big,x=>send({av:x})));$('ap').hidden=false}
@@ -201,7 +205,7 @@ function show(v){
  if(v.chat)return chatIn(v);
  if(typeof v.pay==='string')return set('pay',v.pay);
  if(v.rx){AV.fly(v.rx);if(V.fx||Date.now()-rxMe<1500){rxMe=0;SFX.play('rx'+v.rx[0])};return}
- const o=V;V=v;if(V.lock&&!payTry&&get('pay')){payTry=1;send({pay:get('pay')})}if(!V.L)$('lp').hidden=$('tp').hidden=true;$('lb').hidden=!V.L;document.querySelectorAll('#lp [data-ctl],#ln').forEach(b=>b.hidden=!V.run);teams();if(V.join)chatIn({chat:[],shut:2});$('pz').hidden=!V.paused;$('pzb').hidden=!V.L;$('pzt').textContent=V.L?'محد يقدر يلعب لين تكمّل.':'ننتظر الليدر يكمّل.';if(typeof v.used==='string')set('used1',v.used);
+ const o=V;V=v;if(V.lock&&!payTry&&get('pay')){payTry=1;send({pay:get('pay')})}if(!V.L)$('lp').hidden=$('tp').hidden=true;$('lb').hidden=!V.L;if(V.f!==o.f)document.querySelectorAll('[data-f]').forEach(e=>{e.dataset.m??=e.textContent;e.textContent=V.f?e.dataset.f:e.dataset.m});document.querySelectorAll('#lp [data-ctl],#ln').forEach(b=>b.hidden=!V.run);teams();if(V.join)chatIn({chat:[],shut:2});$('pz').hidden=!V.paused;$('pzb').hidden=!V.L;$('pzt').textContent=V.L?'محد يقدر يلعب لين '+(V.f?'تكمّلين.':'تكمّل.'):'ننتظر الليدر يكمّل.';if(typeof v.used==='string')set('used1',v.used);
  document.documentElement.style.setProperty('--c',V.c||'#fff4e3');document.body.dataset.g=V.g||'';
  $('rx').hidden=!V.av||!!V.plans;$('ab').hidden=!V.av;if(V.av&&$('ab').dataset.s!==V.av+V.c){$('ab').dataset.s=V.av+V.c;$('ab').replaceChildren(AV.el(V.av,V.c));mine=V.av;set('av',mine)}if(!V.av)$('ap').hidden=true;
  $('me').textContent=V.me||'جلّسة';$('pt').textContent=V.pt??'';$('sb').textContent=V.L?'الليدر':V.tn||'';
@@ -218,7 +222,7 @@ function show(v){
  if(V.ban){const b=el('div','ban');V.ban.forEach(x=>b.append(el('span','',x)));m.append(b)}
  if(V.input){const f=el('form'),i=el('input');i.id='in';i.maxLength=V.input.max||14;i.placeholder=V.input.ph;i.setAttribute('aria-label',V.input.ph);i.autocomplete='off';if(V.input.num)i.inputMode='numeric';
   i.value=(o.k===V.k&&keep)||(V.join&&get('name'))||'';
-  if(V.join){const w=el('div','who'),b=el('div');w.append(b,i);f.append(w,picker(b),el('button','ok',V.input.go))}else f.append(i,el('button','ok',V.input.go));f.onsubmit=e=>{e.preventDefault();const x=i.value.trim();if(!x)return;if(V.join){const was=get('name')||'';set('name',x);send({join:x,av:mine,used:get('used1')||'',dev:dev(),was:was})}else send({k:V.k,a:'text',x})};m.append(f);if(foc)i.focus()}
+  if(V.join){const w=el('div','who'),b=el('div');w.append(b,i);const go=el('button','ok',V.input.go);f.append(w,sexPick(i,go),go,picker(b))}else f.append(i,el('button','ok',V.input.go));f.onsubmit=e=>{e.preventDefault();const x=i.value.trim();if(!x)return;if(V.join){const was=get('name')||'';set('name',x);send({join:x,av:mine,used:get('used1')||'',dev:dev(),was:was,...(sex===null?{}:{f:sex})})}else send({k:V.k,a:'text',x})};m.append(f);if(foc)i.focus()}
  if(V.lob){
   const c=el('div','code'),n=el('strong','',V.code),b=el('button','','أرسل الرابط');n.dir='ltr';
   b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'جلّسة',text:'ادخلوا جلستنا',url:V.share});else{await navigator.clipboard.writeText(V.share);b.textContent='انتسخ الرابط'}}catch{}};
