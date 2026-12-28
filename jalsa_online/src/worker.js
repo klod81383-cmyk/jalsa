@@ -1,7 +1,9 @@
 // مدخل الموقع على Cloudflare: يوزّع الصفحات، ويفتح لكل جلسة غرفة مستقلة
 import {Hub} from './hub.js';
+export {Shop} from './shop.js';
 
 const DAY=24*60*60*1000;
+const shop=(env,path,d)=>env.SHOP.get(env.SHOP.idFromName('shop')).fetch('https://shop'+path,d?{method:'POST',body:JSON.stringify(d)}:undefined);
 
 export class Room{
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.hub=null;ctx.blockConcurrencyWhile(async()=>{this.data=await ctx.storage.get('room')})}
@@ -16,7 +18,9 @@ export class Room{
   const [client,server]=Object.values(new WebSocketPair());server.accept();
   if(!this.data){server.send('!none');server.close(1000,'none')}
   else{
-   this.hub??=new Hub({data:this.data,url:u.searchParams.get('url'),
+   // إذا تعطّل المتجر تبقى الألعاب مفتوحة، ولا توقف الجلسة
+   const cfg=this.hub?null:await shop(this.env,'/cfg').then(r=>r.json()).catch(()=>null),code=u.searchParams.get('url').split('/').pop();
+   this.hub??=new Hub({data:this.data,shop:cfg,redeem:c=>shop(this.env,'/redeem',{code:c,room:code}).then(r=>r.json()),url:u.searchParams.get('url'),
     pack:async n=>{const r=await this.env.ASSETS.fetch('https://assets/q/'+n+'.json');if(!r.ok)throw Error('pack '+n);return r.json()},
     store:d=>{this.data=d;this.ctx.storage.put('room',d)},
     // تنحذف الجلسة وأسماؤها بعد يوم من آخر واحد يطلع
@@ -42,6 +46,11 @@ export default{
     if(r.ok)return Response.json({code});
    }
    return new Response('busy',{status:503});
+  }
+  if(u.pathname==='/api/owner'){
+   if(req.method!=='POST'||req.headers.get('Origin')!==u.origin)return new Response('no',{status:403});
+   let d;try{const t=await req.text();if(t.length>4000)throw 0;d=JSON.parse(t)}catch{return new Response('no',{status:400})}
+   return shop(env,'/owner',d&&typeof d==='object'?d:{});
   }
   let m=u.pathname.match(/^\/ws\/(\d{6})$/);
   if(m){

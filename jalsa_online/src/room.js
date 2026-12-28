@@ -4,12 +4,13 @@ import {BANK,PICS} from './bank.js';
 import {PACKS} from './packs.js';
 import {M} from './more.js';
 import {COURT} from './court.js';
+import {FREE} from './shop.js';
 import {MOREQ} from './cats.js';
 import {HANDQ} from './facts_hand.js';
 import {gen,genKey,genShare} from './gen.js';
 
 // send(key, obj) يرسل لجوال، sendTv(obj) يرسل لكل الشاشات، store(data) يحفظ
-export function createRoom({send,sendTv,store,data,url,pack,tvs=()=>1}){
+export function createRoom({send,sendTv,store,data,url,pack,tvs=()=>1,shop=null,redeem=null}){
 const rnd=a=>a[Math.floor(Math.random()*a.length)],mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // طقطقة ما ترجع نفس الجملة لين يخلص أكثر من نصها
@@ -132,7 +133,7 @@ function ctl(x){
  if(!['again','menu','home'].includes(x)||!G.g)return;
  // لعبة ما كملت: نقاطها تنشال
  paused=false;S.sides.forEach(s=>{if(!G.end)s.score-=s.gp;s.gp=0;s.fx={}});
- if(x==='home')return lobby();if(x==='menu')return menu();G={i:G.i,g:G.g};seats();intro();
+ if(x==='home')return lobby();if(x==='menu')return menu();if(lock(G.i))return menu();G={i:G.i,g:G.g};seats();intro();
 }
 /* ---------- تفاعلات الجوال: 5 كل 8 ثواني لكل لاعب ---------- */
 const rxT=new Map();
@@ -153,7 +154,7 @@ function emit(){
   const v={...(cur.ph?.(p)||{t:'تابع اللي فوق'})};
   v.k=cur.k;v.me=p.name;v.av=p.av;v.tn=S.mode>1?S.sides[p.s].name:'';v.pt=S.sides[p.s].score;v.c=S.sides[p.s].c;v.g=gg;if(cur.sync)v.used=usedOut();
   if(p===L){v.L=1;v.btns=[...(v.btns||[]),...(cur.next||[]).map((n,i)=>['L'+i,n[0],'lead'])]}
-  v.tv=mir;v.left=clock.left;v.go=clock.go;if(S.screen===0&&p===L){v.loop=clock.loop;v.fx=fxq}
+  if(!paid())v.lock=1;v.tv=mir;v.left=clock.left;v.go=clock.go;if(S.screen===0&&p===L){v.loop=clock.loop;v.fx=fxq}
   v.paused=paused?1:0;v.run=G.g?1:0;if(p===L)v.tm={s:S.mode>1?S.sides.map(s=>[s.name,s.c]):[],p:[...P.values()].map(q=>[q.id,q.name,q.s,q.on?1:0,q.to??-1,q===p?1:0])};chatSync(p);send(p.key,v)}
  sendTv({run:G.g?1:0,...clock,k:cur.k,g:gg,html,nav:(cur.next||[]).map(n=>n[0]),shake:cur.shake?1:0,full:(cur.time||0)*1000,quiet:cur.quiet?1:0,scr:S.screen,paused:paused?1:0});
 }
@@ -171,6 +172,7 @@ function msg(key,d){
   if(cur.sync)merge(d.used);refresh();save();return}
  if(!p)return;
  if(d.away!==undefined)return d.away?away(p):p.aw?back(p):undefined;
+ if(typeof d.pay==='string')return pay(p,d.pay.slice(0,40),1);
  if(typeof d.av==='string'){if(avOk(d.av)&&d.av!==p.av){p.av=d.av;refresh();save()}return}
  if(Number.isInteger(d.rx))return react(p,d.rx);
  if(typeof d.chat==='string')return chatSay(p,d.chat);
@@ -239,17 +241,30 @@ function lobby(){G={};seats();go({g:'',sync:1,mir:()=>'',
   if(/^m[1-4]$/.test(a)&&S.mode!==+a[1]){setMode(+a[1]);refresh();save()}else if(/^s[01]$/.test(a))setScreen(+a[1])},
  next:[['يلا نبدأ',()=>{if(online().length<2)return say('تبي تلعب لحالك؟ جيب أحد معك على الأقل!',lobby);if(active().length<2)return say('كلكم في فريق واحد؟ لازم خصم!',lobby);menu()}]]})}
 function say(x,back){snd.bad();go({g:'',shake:1,tv:()=>`<h2>${x}</h2>`,ph:()=>({t:x}),next:[['رجوع',back]]})}
+/* ---------- البيع: إذا كان مطفي من صفحة المالك، كل الألعاب مفتوحة ---------- */
+const paid=()=>!shop?.on||!!S.pay&&(!S.pay.until||S.pay.until>Date.now()),lock=i=>!paid()&&!FREE.includes(i);
+const payT=new Map();
+function pay(p,x,auto){const n=Date.now(),t=payT.get(p.id)||{n:0,at:0};if(!redeem||paid()||n-t.at<1000||t.n>=15)return;t.n++;t.at=n;payT.set(p.id,t);
+ redeem(x).catch(()=>({err:'ما قدرنا نتأكد من الرمز. جرّب مرة ثانية.',net:1})).then(r=>{
+  if(r.ok){S.pay={until:r.until};save();send(p.key,{pay:x});snd.win();snitch('انفتحت كل الألعاب!');cur.shop?menu():refresh()}
+  else if(auto){if(!r.net)send(p.key,{pay:''})}
+  else if(cur.shop){cur.shop.err=r.err;snd.bad();refresh()}})}
+function sell(i){const e={err:''},L=GAMES.length-FREE.length,buy=[shop.price,shop.url?'':'اطلب الرمز من صاحب اللعبة'].filter(Boolean).join('، ');
+ go({g:'',shop:e,tv:()=>`${i===undefined?'':`<div class="shi">${ICON[i]}</div>`}<h2>${i===undefined?'افتح كل الألعاب':GAMES[i][1]+' من الباقة الكاملة'}</h2><p>رمز واحد يفتح ${L} لعبة زيادة لكل اللي في الجلسة، لمدة يوم كامل.</p>${buy?`<p class="big">${esc(buy)}</p>`:''}${shop.url?`<div class="buyq" data-qr="${esc(shop.url)}"></div>`:''}${e.err?`<p class="tease">${esc(e.err)}</p>`:''}`,
+  mir:()=>`<h2>${i===undefined?'افتح كل الألعاب':GAMES[i][1]+' من الباقة الكاملة'}</h2><p>رمز واحد يفتح ${L} لعبة زيادة لكل اللي في الجلسة، لمدة يوم كامل.</p>${buy?`<p class="big">${esc(buy)}</p>`:''}`,
+  ph:()=>({t:'عندك رمز؟',s:e.err||'أي واحد منكم يقدر يكتبه.',input:{ph:'رمز الشراء',go:'افتح الألعاب',max:20},...(shop.url?{link:[shop.url,'اشترِ رمز']}:{})}),
+  on:(p,a,x)=>{if(a==='text'&&x.trim())pay(p,x.trim())},next:[['رجوع للألعاب',menu]]})}
 const enough=()=>{if(active().length>=2)return true;go({g:'',tv:()=>`<h2>ما بقى إلا طرف واحد!</h2><p>انتظروا الباقين يرجعون، أو رتّبوا الفرق من جديد.</p>`,next:[['رجوع للبداية',lobby],['رجعوا، نكمل',menu]]});return false};
 const CATS=[['سؤال وجواب',[0,4,5,9]],['معلومات وأرقام',[10,11,12]],['حركة وكلام',[1,2,3,13]],['خداع وحظ',[18,7,8,15,6]],['تعرف ربعك؟',[17,14,16]]],few=i=>online().length<(GAMES[i][4]||2);
 function menu(){G={};seats();S.sides.forEach(s=>s.gp=0);if(!enough())return;const gl=S.played?gap():'';const head=()=>`<div class="hd"><div><h2>وش نلعب ${S.played?'بعدها':'أول'}؟</h2>${gl?`<p class="tease">${esc(gl)}</p>`:''}</div>${strip()}</div>`;
  go({g:'',sync:1,mir:head,
- tv:()=>`${head()}<div class="tiles">${CATS.flatMap(x=>x[1]).map(i=>`<button class="m${i} ${few(i)?'few':''}" data-game="${i}">${ICON[i]}<b>${GAMES[i][1]}</b><span>${few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3]}</span></button>`).join('')}</div>`,
- ph:p=>sub(p)||(p===leader()?{t:'',cards:CATS.map(([n,A])=>[n,A.map(i=>['g'+i,GAMES[i][1],few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3],i,few(i)?1:0,ICON[i]])]),mini:TOOLS}:{t:'الليدر يختار اللعبة',s:leader().name+' عنده القرار الحين'}),
- on:(p,a)=>{if(subOn(p,a)||p!==leader())return;if(/^g\d+$/.test(a)&&GAMES[+a.slice(1)])pick(+a.slice(1))},
+ tv:()=>`${head()}<div class="tiles">${CATS.flatMap(x=>x[1]).map(i=>`<button class="m${i} ${lock(i)?'lk':few(i)?'few':''}" data-game="${i}">${ICON[i]}<b>${GAMES[i][1]}</b><span>${lock(i)?'بالباقة الكاملة':few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3]}</span></button>`).join('')}</div>`,
+ ph:p=>sub(p)||(p===leader()?{t:'',cards:CATS.map(([n,A])=>[n,A.map(i=>['g'+i,GAMES[i][1],lock(i)?'بالباقة الكاملة':few(i)?`تحتاج ${GAMES[i][4]} لاعبين`:GAMES[i][3],i,lock(i)?2:few(i)?1:0,ICON[i]])]),mini:[...(paid()?[]:[['pay','عندي رمز شراء']]),...TOOLS]}:{t:'الليدر يختار اللعبة',s:leader().name+' عنده القرار الحين'}),
+ on:(p,a)=>{if(subOn(p,a)||p!==leader())return;if(a==='pay'&&!paid())return sell();if(/^g\d+$/.test(a)&&GAMES[+a.slice(1)])pick(+a.slice(1))},
  next:[['اختر لنا',lucky],...(S.played?[['ختام الجلسة',final]]:[]),['الإعدادات',lobby]]})}
 // لعبة عشوائية تناسب العدد، وما تعيد آخر لعبة اختارها
-function lucky(){const A=GAMES.map((_,i)=>i).filter(i=>!few(i)&&i!==S.luck);S.luck=rnd(A);pick(S.luck)}
-const pick=i=>{if(online().length<(GAMES[i][4]||2))return say(`${GAMES[i][1]} تحتاج ${GAMES[i][4]} لاعبين على الأقل`,menu);snd.whoosh();if(i>3){G={i,g:GAMES[i][0]};return intro()}G={i,g:GAMES[i][0]};S.played&&S.sides.some((s,j)=>s.cards&&mem(j).length)?sab():intro()};
+function lucky(){const A=GAMES.map((_,i)=>i).filter(i=>!few(i)&&!lock(i)&&i!==S.luck);S.luck=rnd(A);pick(S.luck)}
+const pick=i=>{if(lock(i))return sell(i);if(online().length<(GAMES[i][4]||2))return say(`${GAMES[i][1]} تحتاج ${GAMES[i][4]} لاعبين على الأقل`,menu);snd.whoosh();if(i>3){G={i,g:GAMES[i][0]};return intro()}G={i,g:GAMES[i][0]};S.played&&S.sides.some((s,j)=>s.cards&&mem(j).length)?sab():intro()};
 function intro(){const st=T('start');go({tv:()=>`<div class="st"><div class="pop">${ICON[G.i]}</div><div><h1>${GAMES[G.i][1]}</h1><p>${GAMES[G.i][2]}</p><p class="tease">${st}</p></div></div>`,ph:p=>p===leader()?{}:{s:'الليدر يبدأ اللعبة'},next:[['ابدأ',START[G.g]||turns]]})}
 
 /* ---------- التخريب ---------- */

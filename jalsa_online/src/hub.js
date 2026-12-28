@@ -4,9 +4,9 @@ import {createRoom} from './room.js';
 const MAX_SOCKETS=40,MAX_LEN=16000,DEAD_AFTER=16000;
 
 export class Hub{
- constructor({data,store,url,pack,onEmpty}){
+ constructor({data,store,url,pack,onEmpty,shop,redeem}){
   this.socks=new Set();this.timer=null;this.onEmpty=onEmpty;
-  this.room=createRoom({data,store,url,pack,tvs:()=>[...this.socks].filter(c=>c.role==='tv').length,
+  this.room=createRoom({data,store,url,pack,shop,redeem,tvs:()=>[...this.socks].filter(c=>c.role==='tv').length,
    send:(key,v)=>{for(const c of this.socks)if(c.role==='p'&&c.key===key)this.put(c,JSON.stringify(v))},
    sendTv:v=>{for(const c of this.socks)if(c.role==='tv')this.put(c,JSON.stringify({...v,ctl:c.ctl?1:0}))}});
  }
