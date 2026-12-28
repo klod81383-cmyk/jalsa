@@ -8,7 +8,7 @@ const open=async(C,names)=>{const tv=await page(await ctx(1280,720));await tv.go
  leave:async()=>{for(const p of P)await p.close()},
  // يخلص اللعبة: يضغط أول زر لين تطلع القائمة أو المتجر
  play:async()=>{for(let k=0;k<90;k++){if(await tv.locator('.tiles,.plans').count())return true;const nb=tv.locator('#nav [data-nav]');const n=await nb.count();if(n){const t=await nb.allInnerTexts();const j=Math.max(0,t.findIndex(x=>/سامح|كمّل/.test(x)));await nb.nth(j).click().catch(()=>{})}else for(const p of P){await p.locator('main .g button').first().click({timeout:150}).catch(()=>{})}await tv.waitForTimeout(150)}return false}};
- return r};
+ const nv=r.nav;let first=1;r.nav=async i=>{if(first){first=0;for(let z=0;z<9&&!await tv.locator('.tiles').count();z++)await nv(0)}else await nv(i)};return r};
 await own.fill('#k',K.o);await own.click('#lg button');await own.waitForSelector('#ad:not([hidden])');await own.check('#on');await own.fill('#ur','https://example.com/jalsa');await own.fill('.pl[data-k=day] input','17');await own.click('#cf button');await own.waitForTimeout(400);
 const cfg=(await api({})).cfg;ok('6 plans, price saved',cfg.on&&cfg.plans.length===6&&cfg.plans[1].p===17);
 const mk=async t=>{const r=await api({op:'make',t,n:1});return r.made[0]};const six=await mk('six'),two=await mk('two');await own.reload();await own.waitForSelector('#ls li');await own.screenshot({path:D+'/n0.png',fullPage:true});
