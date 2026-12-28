@@ -20,7 +20,7 @@ export class Room{
   else{
    // إذا تعطّل المتجر تبقى الألعاب مفتوحة، ولا توقف الجلسة
    const cfg=this.hub?null:await shop(this.env,'/cfg').then(r=>r.json()).catch(()=>null),code=u.searchParams.get('url').split('/').pop();
-   this.hub??=new Hub({data:this.data,shop:cfg,redeem:c=>shop(this.env,'/redeem',{code:c,room:code}).then(r=>r.json()),url:u.searchParams.get('url'),
+   this.hub??=new Hub({data:this.data,shop:cfg,shopAsk:(path,d)=>shop(this.env,path,{...d,room:code}).then(r=>r.json()),url:u.searchParams.get('url'),
     pack:async n=>{const r=await this.env.ASSETS.fetch('https://assets/q/'+n+'.json');if(!r.ok)throw Error('pack '+n);return r.json()},
     store:d=>{this.data=d;this.ctx.storage.put('room',d)},
     // تنحذف الجلسة وأسماؤها بعد يوم من آخر واحد يطلع
